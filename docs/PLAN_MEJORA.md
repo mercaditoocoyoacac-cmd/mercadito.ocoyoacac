@@ -19,11 +19,21 @@ Estado de avance. Actualizar al cerrar cada tanda.
 Verificación: `tsc` sin errores, `next build` compilado, `pnpm audit --prod` con 0 críticas y 0 altas en código de la app.
 
 ## Fase 1 · Red de pruebas
-- Pruebas unitarias: totales del carrito, reglas de cancelación, validación de códigos, guardado de variantes.
-- End-to-end con Playwright: compra, entrega, cancelación, respuesta de soporte.
-- Base de datos para pruebas local (Docker), no Neon, para no gastar CU-horas.
-- CI en GitHub Actions: `tsc`, lint, pruebas.
-- Meta: lint sin errores.
+
+| Tarea | Estado | Notas |
+|---|---|---|
+| Vitest con pruebas unitarias | Hecho en código | `pnpm test`. 25 pruebas en `tests/unit/` |
+| Reglas de cancelación | Hecho | `orderCancellation.test.ts` |
+| Reglas de códigos de entrega | Hecho | Extraída a `src/lib/deliveryCodeRules.ts` |
+| IP de confianza | Hecho | `clientIp.test.ts` |
+| Distancia, tarifa y zona | Hecho | `geo.test.ts` |
+| Dominio canónico | Hecho | `appUrl.test.ts` |
+| CI en GitHub Actions | Hecho en código | `.github/workflows/ci.yml`: `tsc` y pruebas. Lint fuera hasta bajar sus errores |
+| Totales del carrito y guardado de variantes | Pendiente | Requieren extraer lógica de componentes grandes |
+| Pruebas end-to-end con Playwright | Pendiente | Requiere base local (Docker) para no gastar CU-horas de Neon |
+| Meta: lint sin errores | Pendiente | 68 errores y 118 advertencias. Se atiende en Fase 2 |
+
+Nota: `brace-expansion` se quitó de los overrides porque la versión 5 rompía ESLint (`minimatch` 3 la necesita en la versión anterior).
 
 ## Fase 2 · Refactor
 - Un solo formulario de producto para admin y vendedor.
@@ -38,4 +48,5 @@ Verificación: `tsc` sin errores, `next build` compilado, `pnpm audit --prod` co
 - Auditoría de accesibilidad con axe.
 
 ## Historial de tandas
-- Fase 0, tanda 1: cambios listos sin commit. Pendiente decidir commit, push y deploy.
+- Fase 0, tanda 1: commit `c3bd21c`, desplegada (`dpl_EGnjun6mL6zURZgsNobzhhoEmGR2`).
+- Fase 1, tanda 1: pruebas unitarias, CI y función pura de códigos de entrega. Sin commit todavía.

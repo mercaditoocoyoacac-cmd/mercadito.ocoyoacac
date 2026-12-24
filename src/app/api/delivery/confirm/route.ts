@@ -5,6 +5,7 @@ import { requireRole } from "@/server/requireUser";
 import { notifyCustomerOrderCompleted } from "@/server/notifications";
 import { notifyOrderFinished, notifyOrderOutForDelivery } from "@/server/orderNotifications";
 import { appendStatusTimestamp } from "@/lib/statusTimestamps";
+import { deliveryCodeBlockMessage } from "@/lib/deliveryCodeRules";
 
 export async function POST(req: Request) {
   const auth = await requireRole("DELIVERY", "VENDOR", "ADMIN");
@@ -52,15 +53,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: "Orden ya entregada" }, { status: 400 });
   }
 
-  if (order.fulfillmentType === "DELIVERY") {
-    const pickupAllowed = action === "pickup" && (order.status === "CONFIRMED" || order.status === "READY");
-    const deliveryAllowed = action !== "pickup" && order.status === "OUT_FOR_DELIVERY";
-    if (!pickupAllowed && !deliveryAllowed) {
-      return NextResponse.json(
-        { ok: false, error: action === "pickup" ? "El pedido todavía no está listo para recoger" : "El pedido aún no ha sido recogido" },
-        { status: 409 },
-      );
-    }
+  const stateBlock = deliveryCodeBlockMessage(action, order.fulfillmentType, order.status);
+  if (stateBlock) {
+    return NextResponse.json({ ok: false, error: stateBlock }, { status: 409 });
   }
 
   let newStatus = "COMPLETED";
