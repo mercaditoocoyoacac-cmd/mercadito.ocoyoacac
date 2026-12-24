@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/server/prisma";
 import { requireUser } from "@/server/requireUser";
 import { applyCouponSchema } from "@/lib/schemas";
+import { computeCouponDiscountCents, effectiveUnitPriceCents, lineSubtotalCents } from "@/lib/pricing";
 
 export async function POST(req: Request) {
   const auth = await requireUser();
@@ -23,7 +24,15 @@ export async function POST(req: Request) {
       variantId: true,
       variant: { select: { priceCents: true } },
       product: {
-        select: { id: true, priceCents: true, sellByWeight: true, storeId: true },
+        select: {
+          id: true,
+          priceCents: true,
+          sellByWeight: true,
+          storeId: true,
+          isPromotion: true,
+          promotionPriceCents: true,
+          promotionEndDate: true,
+        },
       },
     },
   });
@@ -91,12 +100,39 @@ export async function POST(req: Request) {
     }
   }
 
-  const subtotalCents = items.reduce((sum, item) => {
-    const price = item.variant?.priceCents ?? item.product.priceCents;
-    if (item.product.sellByWeight && item.weightGrams) {
-      return sum + Math.round((item.weightGrams / 1000) * price) * item.quantity;
+  const activePromotions = await prisma.promotion.findMany({
+    where: {
+      storeId,
+      isActive: true,
+      OR: [{ startDate: null }, { startDate: { lte: now } }],
+      AND: [{ OR: [{ endDate: null }, { endDate: { gte: now } }] }],
+    },
+    include: {
+      products: { select: { productId: true, promoPriceCents: true } },
+    },
+  });
+
+  const promoMap = new Map<string, { promoPriceCents: number | null; discountPercentage: number | null; requiresCoupon: boolean }>();
+  for (const promo of activePromotions) {
+    for (const pp of promo.products) {
+      promoMap.set(pp.productId, { promoPriceCents: pp.promoPriceCents, discountPercentage: promo.discountPercentage, requiresCoupon: promo.requiresCoupon });
     }
-    return sum + item.quantity * price;
+  }
+
+  const subtotalCents = items.reduce((sum, item) => {
+    const unitPrice = effectiveUnitPriceCents({
+      basePriceCents: item.variant?.priceCents ?? item.product.priceCents,
+      promo: promoMap.get(item.product.id),
+      product: item.product,
+      hasCouponCode: true,
+      now,
+    });
+    return sum + lineSubtotalCents({
+      unitPriceCents: unitPrice,
+      quantity: item.quantity,
+      sellByWeight: item.product.sellByWeight,
+      weightGrams: item.weightGrams,
+    });
   }, 0);
 
   if (coupon.minPurchaseCents && subtotalCents < coupon.minPurchaseCents) {
@@ -107,15 +143,7 @@ export async function POST(req: Request) {
     }, { status: 400 });
   }
 
-  let discountCents = 0;
-  if (coupon.discountType === "PERCENTAGE") {
-    discountCents = Math.round((subtotalCents * coupon.discountValue) / 100);
-  } else {
-    discountCents = coupon.discountValue;
-  }
-  if (discountCents > subtotalCents) {
-    discountCents = subtotalCents;
-  }
+  const discountCents = computeCouponDiscountCents(subtotalCents, coupon);
 
   return NextResponse.json({
     ok: true,

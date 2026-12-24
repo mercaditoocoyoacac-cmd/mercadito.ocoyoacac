@@ -14,6 +14,7 @@ import { getRouteDistanceKm } from "@/server/directions";
 import { publicUrl } from "@/lib/appUrl";
 import { isStorePremium } from "@/lib/membership";
 import { appendStatusTimestamp } from "@/lib/statusTimestamps";
+import { computeCouponDiscountCents, effectiveUnitPriceCents, lineSubtotalCents } from "@/lib/pricing";
 
 function generateDeliveryCode(): string {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -255,25 +256,22 @@ export async function POST(req: Request) {
     }
   }
 
+  const pricingNow = new Date();
   const subtotalCents = items.reduce(
     (sum: number, cartItem: typeof items[number]) => {
-      let price = cartItem.variant?.priceCents ?? cartItem.product.priceCents;
-      const promo = promoMap.get(cartItem.product.id);
-      if (promo && (!promo.requiresCoupon || parsed.data.couponCode)) {
-        if (promo.promoPriceCents != null) {
-          price = promo.promoPriceCents;
-        } else if (promo.discountPercentage && promo.discountPercentage > 0) {
-          price = Math.round(price * (1 - promo.discountPercentage / 100));
-        }
-      } else if (cartItem.product.isPromotion && cartItem.product.promotionPriceCents != null) {
-        if (!cartItem.product.promotionEndDate || new Date(cartItem.product.promotionEndDate) >= new Date()) {
-          price = cartItem.product.promotionPriceCents;
-        }
-      }
-      if (cartItem.product.sellByWeight && cartItem.weightGrams) {
-        return sum + Math.round((cartItem.weightGrams / 1000) * price) * cartItem.quantity;
-      }
-      return sum + cartItem.quantity * price;
+      const unitPrice = effectiveUnitPriceCents({
+        basePriceCents: cartItem.variant?.priceCents ?? cartItem.product.priceCents,
+        promo: promoMap.get(cartItem.product.id),
+        product: cartItem.product,
+        hasCouponCode: Boolean(parsed.data.couponCode),
+        now: pricingNow,
+      });
+      return sum + lineSubtotalCents({
+        unitPriceCents: unitPrice,
+        quantity: cartItem.quantity,
+        sellByWeight: cartItem.product.sellByWeight,
+        weightGrams: cartItem.weightGrams,
+      });
     },
     0,
   );
@@ -362,12 +360,7 @@ export async function POST(req: Request) {
         return NextResponse.json({ ok: false, error: "Este cupón es solo para tiendas creadas antes de " + coupon.storeCreatedBefore.toLocaleDateString("es-MX") + "." }, { status: 400 });
       }
     }
-    if (coupon.discountType === "PERCENTAGE") {
-      couponDiscountCents = Math.round((subtotalCents * coupon.discountValue) / 100);
-    } else {
-      couponDiscountCents = coupon.discountValue;
-    }
-    if (couponDiscountCents > subtotalCents) couponDiscountCents = subtotalCents;
+    couponDiscountCents = computeCouponDiscountCents(subtotalCents, coupon);
     couponId = coupon.id;
     await prisma.coupon.update({
       where: { id: coupon.id },
@@ -444,19 +437,13 @@ export async function POST(req: Request) {
       pickupCode,
       items: {
         create: items.map((cartItem: typeof items[number]) => {
-          let effectivePrice = cartItem.variant?.priceCents ?? cartItem.product.priceCents;
-          const promo = promoMap.get(cartItem.product.id);
-          if (promo && (!promo.requiresCoupon || parsed.data.couponCode)) {
-            if (promo.promoPriceCents != null) {
-              effectivePrice = promo.promoPriceCents;
-            } else if (promo.discountPercentage && promo.discountPercentage > 0) {
-              effectivePrice = Math.round(effectivePrice * (1 - promo.discountPercentage / 100));
-            }
-          } else if (cartItem.product.isPromotion && cartItem.product.promotionPriceCents != null) {
-            if (!cartItem.product.promotionEndDate || new Date(cartItem.product.promotionEndDate) >= new Date()) {
-              effectivePrice = cartItem.product.promotionPriceCents;
-            }
-          }
+          const effectivePrice = effectiveUnitPriceCents({
+            basePriceCents: cartItem.variant?.priceCents ?? cartItem.product.priceCents,
+            promo: promoMap.get(cartItem.product.id),
+            product: cartItem.product,
+            hasCouponCode: Boolean(parsed.data.couponCode),
+            now: pricingNow,
+          });
           return {
             productId: cartItem.product.id,
             name: cartItem.product.name,

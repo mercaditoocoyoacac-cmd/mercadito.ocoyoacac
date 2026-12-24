@@ -29,7 +29,8 @@ Verificación: `tsc` sin errores, `next build` compilado, `pnpm audit --prod` co
 | Distancia, tarifa y zona | Hecho | `geo.test.ts` |
 | Dominio canónico | Hecho | `appUrl.test.ts` |
 | CI en GitHub Actions | Hecho en código | `.github/workflows/ci.yml`: `tsc` y pruebas. Lint fuera hasta bajar sus errores |
-| Totales del carrito y guardado de variantes | Pendiente | Requieren extraer lógica de componentes grandes |
+| Precios y totales del checkout | Hecho en código | `src/lib/pricing.ts`, 13 pruebas. Checkout y vista previa de cupón usan la misma regla |
+| Guardado de variantes | Pendiente | Requiere extraer lógica del formulario de productos |
 | Pruebas end-to-end con Playwright | Pendiente | Requiere base local (Docker) para no gastar CU-horas de Neon |
 | Meta: lint sin errores | Pendiente | 68 errores y 118 advertencias. Se atiende en Fase 2 |
 
@@ -49,4 +50,6 @@ Nota: `brace-expansion` se quitó de los overrides porque la versión 5 rompía 
 
 ## Historial de tandas
 - Fase 0, tanda 1: commit `c3bd21c`, desplegada (`dpl_EGnjun6mL6zURZgsNobzhhoEmGR2`).
-- Fase 1, tanda 1: pruebas unitarias, CI y función pura de códigos de entrega. Sin commit todavía.
+- Fase 1, tanda 1: commit `c5ea3a7`, desplegada (`dpl_6htBk1en6MFH9zGY3urAPwPahWEb`).
+- Fase 1, tanda 2: precios del checkout en función pura y vista previa de cupón alineada con el checkout (antes ignoraba promociones). Sin commit todavía.
+- CI: el commit `e41622e` (workflow) está solo en local porque el token no tiene el permiso `workflow`.
