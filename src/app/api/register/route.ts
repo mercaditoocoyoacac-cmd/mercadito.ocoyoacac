@@ -1,3 +1,4 @@
+import { clientIpFrom } from "@/lib/client-ip";
 import bcrypt from "bcryptjs";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -21,7 +22,7 @@ const RegisterSchema = z.object({
 export async function POST(req: Request) {
   try {
     const headersList = await headers();
-    const ip = headersList.get("x-forwarded-for")?.split(",")[0] || "unknown";
+    const ip = clientIpFrom(headersList);
     const rlKey = `register:${ip}`;
     const rl = await rateLimit(rlKey, { intervalMs: 3600_000, max: 5 });
     if (!rl.ok) {

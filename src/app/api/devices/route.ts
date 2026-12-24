@@ -1,3 +1,4 @@
+import { clientIpFrom } from "@/lib/client-ip";
 import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
@@ -48,7 +49,7 @@ export async function POST(req: Request) {
   }
 
   const userAgent = headersList.get("user-agent") || "unknown";
-  const ip = headersList.get("x-forwarded-for")?.split(",")[0] || "unknown";
+  const ip = clientIpFrom(headersList);
   const deviceIdHash = getDeviceId(userAgent, ip);
 
   const existing = await prisma.deviceAuthorization.findFirst({

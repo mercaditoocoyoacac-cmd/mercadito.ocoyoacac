@@ -1,3 +1,4 @@
+import { clientIpFrom } from "@/lib/client-ip";
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { headers } from "next/headers";
@@ -11,13 +12,13 @@ export async function POST(req: Request) {
   }
 
   const headersList = await headers();
-  const ip = headersList.get("x-forwarded-for")?.split(",")[0] || "unknown";
+  const ip = clientIpFrom(headersList);
   const rl = await rateLimit(`reset:${ip}`, { intervalMs: 3600_000, max: 10 });
   if (!rl.ok) {
     return NextResponse.json({ ok: false, error: "Demasiadas solicitudes. Intenta más tarde." }, { status: 429 });
   }
 
-  if (password.length < 6) {
+  if (password.length < 8) {
     return NextResponse.json({ ok: false, error: "La contraseña debe tener al menos 6 caracteres" }, { status: 400 });
   }
 

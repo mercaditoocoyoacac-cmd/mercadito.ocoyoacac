@@ -1,3 +1,4 @@
+import { clientIpFrom } from "@/lib/client-ip";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { rateLimit } from "@/lib/rate-limit";
@@ -33,7 +34,7 @@ export async function middleware(request: NextRequest) {
   }
 
   if (pathname === LOGIN_PATH && request.method === "POST") {
-    const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+    const ip = clientIpFrom(request.headers);
     const rl = await rateLimit(`login:${ip}`, { intervalMs: 15 * 60_000, max: 15 });
     if (!rl.ok) {
       return NextResponse.json(

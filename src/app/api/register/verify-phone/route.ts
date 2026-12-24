@@ -1,3 +1,4 @@
+import { clientIpFrom } from "@/lib/client-ip";
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { prisma } from "@/server/prisma";
@@ -12,7 +13,7 @@ export async function POST(req: Request) {
   }
 
   const headersList = await headers();
-  const ip = headersList.get("x-forwarded-for")?.split(",")[0] || "unknown";
+  const ip = clientIpFrom(headersList);
   const cleanPhone = phone.replace(/\D/g, "");
 
   const rlIp = await rateLimit(`verify-phone:${ip}`, { intervalMs: 3600_000, max: 20 });

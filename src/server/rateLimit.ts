@@ -1,5 +1,7 @@
 const rateLimitMap = new Map<string, { count: number; lastReset: number }>();
 
+import { clientIpFrom } from "@/lib/client-ip";
+
 const WINDOW_MS = 60000;
 const MAX_REQUESTS = 10;
 
@@ -30,9 +32,5 @@ setInterval(() => {
 }, WINDOW_MS);
 
 export function getClientIP(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) {
-    return forwarded.split(",")[0].trim();
-  }
-  return "unknown";
+  return clientIpFrom(request.headers);
 }

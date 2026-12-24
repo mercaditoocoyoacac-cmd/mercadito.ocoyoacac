@@ -1,3 +1,4 @@
+import { clientIpFrom } from "@/lib/client-ip";
 import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import type { NextAuthOptions } from "next-auth";
@@ -80,7 +81,7 @@ export const authOptions: NextAuthOptions = {
 
         const headersList = await headers();
         const userAgent = headersList.get("user-agent") || "unknown";
-        const ip = headersList.get("x-forwarded-for")?.split(",")[0] || "unknown";
+        const ip = clientIpFrom(headersList);
         const deviceId = getDeviceId(userAgent, ip);
 
         const device = await prisma.deviceAuthorization.findFirst({

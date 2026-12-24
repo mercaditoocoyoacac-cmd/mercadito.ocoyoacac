@@ -1,3 +1,4 @@
+import { clientIpFrom } from "@/lib/client-ip";
 import { NextResponse } from "next/server";
 import { randomBytes } from "crypto";
 import { headers } from "next/headers";
@@ -13,7 +14,7 @@ export async function POST(req: Request) {
   }
 
   const headersList = await headers();
-  const ip = headersList.get("x-forwarded-for")?.split(",")[0] || "unknown";
+  const ip = clientIpFrom(headersList);
   const rlKey = `forgot:${ip}`;
   const rl = await rateLimit(rlKey, { intervalMs: 3600_000, max: 5 });
   if (!rl.ok) {

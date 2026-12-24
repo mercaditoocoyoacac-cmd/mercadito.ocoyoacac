@@ -1,3 +1,4 @@
+import { clientIpFrom } from "@/lib/client-ip";
 import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
@@ -33,7 +34,7 @@ export async function POST(req: Request) {
     }
 
     const headersList = await headers();
-    const ip = headersList.get("x-forwarded-for")?.split(",")[0] || "unknown";
+    const ip = clientIpFrom(headersList);
     const rlIp = await rateLimit(`send-verify:${ip}`, { intervalMs: 3600_000, max: 20 });
     const rlPhone = await rateLimit(`send-verify:${cleanPhone}`, { intervalMs: 3600_000, max: 5 });
     if (!rlIp.ok || !rlPhone.ok) {

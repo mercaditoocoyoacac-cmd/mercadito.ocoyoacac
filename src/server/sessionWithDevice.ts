@@ -1,3 +1,4 @@
+import { clientIpFrom } from "@/lib/client-ip";
 import crypto from "crypto";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/server/auth";
@@ -20,7 +21,7 @@ export async function getSessionWithDevice() {
   }
 
   const userAgent = (await headers()).get("user-agent") || "unknown";
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0] || "unknown";
+  const ip = clientIpFrom(await headers());
   const deviceIdHash = getDeviceId(userAgent, ip);
 
   const device = await prisma.deviceAuthorization.findFirst({
