@@ -136,6 +136,7 @@ export default function EditarProductoPage() {
               price: (v.priceCents / 100).toString(),
             })),
           );
+          if (found.variants.length > 0) setShowAdvanced(true);
         } else {
           setError("Producto no encontrado.");
         }

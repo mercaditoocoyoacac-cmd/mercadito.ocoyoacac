@@ -50,6 +50,7 @@ interface ProductFormData {
   sellByWeight: boolean;
   minWeightGrams: string;
   maxWeightGrams: string;
+  variants?: { id?: string; name: string; price: string }[];
 }
 
 function ProductForm({
@@ -58,7 +59,7 @@ function ProductForm({
   onCancel,
 }: {
   initial: ProductFormData | null;
-  onSave: (data: ProductFormData & { variants: { name: string; price: string }[] }) => Promise<void>;
+  onSave: (data: ProductFormData & { variants: { id?: string; name: string; price: string }[] }) => Promise<void>;
   onCancel: () => void;
 }) {
   const [name, setName] = useState(initial?.name ?? "");
@@ -74,8 +75,10 @@ function ProductForm({
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [showAdvanced, setShowAdvanced] = useState(false);
-  const [variants, setVariants] = useState<{ key: string; name: string; price: string }[]>([]);
+  const [showAdvanced, setShowAdvanced] = useState(() => (initial?.variants?.length ?? 0) > 0);
+  const [variants, setVariants] = useState<{ key: string; id?: string; name: string; price: string }[]>(() =>
+    (initial?.variants ?? []).map((v) => ({ key: v.id ?? crypto.randomUUID(), id: v.id, name: v.name, price: v.price })),
+  );
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   function addVariant() {
@@ -117,7 +120,7 @@ function ProductForm({
     setError(null);
     const variantsPayload = variants
       .filter((v) => v.name.trim())
-      .map((v, i) => ({ name: v.name.trim(), price: v.price, sortOrder: i }));
+      .map((v, i) => ({ id: v.id, name: v.name.trim(), price: v.price, sortOrder: i }));
     // Map back with key removed for the parent
     await onSave({
       name, price, description, imageUrl, sku, stock, isActive,
@@ -345,7 +348,7 @@ function AdminProductosPage() {
     return () => clearInterval(interval);
   }, [selectedStoreId]);
 
-  async function handleCreate(data: ProductFormData & { variants: { name: string; price: string }[] }) {
+  async function handleCreate(data: ProductFormData & { variants: { id?: string; name: string; price: string }[] }) {
     const res = await fetch("/api/admin/products", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -376,7 +379,7 @@ function AdminProductosPage() {
     loadProducts();
   }
 
-  async function handleUpdate(data: ProductFormData & { variants: { name: string; price: string }[] }) {
+  async function handleUpdate(data: ProductFormData & { variants: { id?: string; name: string; price: string }[] }) {
     if (!editingProduct) return;
     const res = await fetch(`/api/admin/products/${editingProduct.id}`, {
       method: "PUT",
@@ -393,7 +396,7 @@ function AdminProductosPage() {
         minWeightGrams: data.sellByWeight ? parseInt(data.minWeightGrams) || 100 : undefined,
         maxWeightGrams: data.sellByWeight ? parseInt(data.maxWeightGrams) || 5000 : undefined,
         variants: data.variants.length > 0
-          ? data.variants.map((v, i) => ({ name: v.name, priceCents: Math.round(Number(v.price) * 100) || 0, sortOrder: i }))
+          ? data.variants.map((v, i) => ({ id: v.id, name: v.name, priceCents: Math.round(Number(v.price) * 100) || 0, sortOrder: i }))
           : [],
       }),
     });
@@ -449,6 +452,7 @@ function AdminProductosPage() {
               sellByWeight: product.sellByWeight ?? false,
               minWeightGrams: product.minWeightGrams?.toString() ?? "100",
               maxWeightGrams: product.maxWeightGrams?.toString() ?? "5000",
+              variants: product.variants.map((v) => ({ id: v.id, name: v.name, price: (v.priceCents / 100).toString() })),
             } : null}
             onSave={product ? handleUpdate : handleCreate}
             onCancel={() => { setShowForm(false); setEditingProduct(null); setError(null); }}
