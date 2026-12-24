@@ -3,6 +3,7 @@ import { prisma } from "@/server/prisma";
 import { requireUser } from "@/server/requireUser";
 import { productUpdateSchema as UpdateProductSchema } from "@/lib/schemas";
 import { broadcastPromotion } from "@/server/push";
+import { syncProductVariants } from "@/server/productVariants";
 
 export async function PUT(
   req: Request,
@@ -33,31 +34,41 @@ export async function PUT(
   });
   if (!product) return NextResponse.json({ ok: false }, { status: 404 });
 
-  const updated = await prisma.product.update({
-    where: { id },
-    data: {
-      name: parsed.data.name?.trim(),
-      description:
-        parsed.data.description === undefined
-          ? undefined
-          : parsed.data.description?.trim() || null,
-      priceCents: parsed.data.priceCents,
-      imageUrl: parsed.data.imageUrl,
-      isActive: parsed.data.isActive,
-      sku: parsed.data.sku,
-      stock: parsed.data.stock,
-      sellByWeight: parsed.data.sellByWeight,
-      minWeightGrams: parsed.data.minWeightGrams,
-      maxWeightGrams: parsed.data.maxWeightGrams,
-      isService: parsed.data.isService,
-      showPrice: parsed.data.showPrice,
-      isPromotion: parsed.data.isPromotion,
-      promotionPriceCents: parsed.data.promotionPriceCents,
-      discountPercentage: parsed.data.discountPercentage,
-      promotionStartDate: parsed.data.promotionStartDate,
-      promotionEndDate: parsed.data.promotionEndDate,
-    },
-    select: { name: true, isPromotion: true },
+  const variants = parsed.data.variants;
+
+  const updated = await prisma.$transaction(async (tx) => {
+    const row = await tx.product.update({
+      where: { id },
+      data: {
+        name: parsed.data.name?.trim(),
+        description:
+          parsed.data.description === undefined
+            ? undefined
+            : parsed.data.description?.trim() || null,
+        priceCents: parsed.data.priceCents,
+        imageUrl: parsed.data.imageUrl,
+        isActive: parsed.data.isActive,
+        sku: parsed.data.sku,
+        stock: parsed.data.stock,
+        sellByWeight: parsed.data.sellByWeight,
+        minWeightGrams: parsed.data.minWeightGrams,
+        maxWeightGrams: parsed.data.maxWeightGrams,
+        isService: parsed.data.isService,
+        showPrice: parsed.data.showPrice,
+        isPromotion: parsed.data.isPromotion,
+        promotionPriceCents: parsed.data.promotionPriceCents,
+        discountPercentage: parsed.data.discountPercentage,
+        promotionStartDate: parsed.data.promotionStartDate,
+        promotionEndDate: parsed.data.promotionEndDate,
+      },
+      select: { name: true, isPromotion: true },
+    });
+
+    if (variants !== undefined) {
+      await syncProductVariants(tx, id, variants);
+    }
+
+    return row;
   });
 
   const justActivated = updated.isPromotion && !product.isPromotion;
@@ -71,42 +82,6 @@ export async function PUT(
       productName: updated.name,
       discountPercentage: parsed.data.discountPercentage ?? null,
     });
-  }
-
-  if (parsed.data.variants !== undefined) {
-    const existing = await prisma.productVariant.findMany({
-      where: { productId: id },
-      select: { id: true },
-    });
-    const existingIds = new Set(existing.map((v) => v.id));
-    const incomingIds = new Set(
-      parsed.data.variants.filter((v) => v.id).map((v) => v.id!),
-    );
-
-    const toDelete = existing.filter((v) => !incomingIds.has(v.id));
-    if (toDelete.length > 0) {
-      await prisma.productVariant.deleteMany({
-        where: { id: { in: toDelete.map((v) => v.id) } },
-      });
-    }
-
-    for (const variant of parsed.data.variants) {
-      if (variant.id && existingIds.has(variant.id)) {
-        await prisma.productVariant.update({
-          where: { id: variant.id },
-          data: { name: variant.name, priceCents: variant.priceCents, sortOrder: variant.sortOrder },
-        });
-      } else {
-        await prisma.productVariant.create({
-          data: {
-            productId: id,
-            name: variant.name,
-            priceCents: variant.priceCents,
-            sortOrder: variant.sortOrder,
-          },
-        });
-      }
-    }
   }
 
   return NextResponse.json({ ok: true });

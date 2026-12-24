@@ -19,7 +19,7 @@ export async function POST(req: Request) {
   }
 
   if (password.length < 8) {
-    return NextResponse.json({ ok: false, error: "La contraseña debe tener al menos 6 caracteres" }, { status: 400 });
+    return NextResponse.json({ ok: false, error: "La contraseña debe tener al menos 8 caracteres" }, { status: 400 });
   }
 
   const record = await prisma.passwordResetToken.findUnique({ where: { token } });

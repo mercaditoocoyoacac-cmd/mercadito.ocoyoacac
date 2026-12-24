@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/server/prisma";
 import { requireRole } from "@/server/requireUser";
 import { productUpdateSchema as UpdateProductSchema } from "@/lib/schemas";
+import { syncProductVariants } from "@/server/productVariants";
 
 export async function PUT(
   req: Request,
@@ -26,60 +27,32 @@ export async function PUT(
   });
   if (!product) return NextResponse.json({ ok: false }, { status: 404 });
 
-  await prisma.product.update({
-    where: { id },
-    data: {
-      name: parsed.data.name?.trim(),
-      description:
-        parsed.data.description === undefined
-          ? undefined
-          : parsed.data.description?.trim() || null,
-      priceCents: parsed.data.priceCents,
-      imageUrl: parsed.data.imageUrl,
-      isActive: parsed.data.isActive,
-      sku: parsed.data.sku,
-      stock: parsed.data.stock,
-      sellByWeight: parsed.data.sellByWeight,
-      minWeightGrams: parsed.data.minWeightGrams,
-      maxWeightGrams: parsed.data.maxWeightGrams,
-    },
-  });
+  const variants = parsed.data.variants;
 
-  if (parsed.data.variants !== undefined) {
-    const existing = await prisma.productVariant.findMany({
-      where: { productId: id },
-      select: { id: true },
+  await prisma.$transaction(async (tx) => {
+    await tx.product.update({
+      where: { id },
+      data: {
+        name: parsed.data.name?.trim(),
+        description:
+          parsed.data.description === undefined
+            ? undefined
+            : parsed.data.description?.trim() || null,
+        priceCents: parsed.data.priceCents,
+        imageUrl: parsed.data.imageUrl,
+        isActive: parsed.data.isActive,
+        sku: parsed.data.sku,
+        stock: parsed.data.stock,
+        sellByWeight: parsed.data.sellByWeight,
+        minWeightGrams: parsed.data.minWeightGrams,
+        maxWeightGrams: parsed.data.maxWeightGrams,
+      },
     });
-    const existingIds = new Set(existing.map((v) => v.id));
-    const incomingIds = new Set(
-      parsed.data.variants.filter((v) => v.id).map((v) => v.id!),
-    );
 
-    const toDelete = existing.filter((v) => !incomingIds.has(v.id));
-    if (toDelete.length > 0) {
-      await prisma.productVariant.deleteMany({
-        where: { id: { in: toDelete.map((v) => v.id) } },
-      });
+    if (variants !== undefined) {
+      await syncProductVariants(tx, id, variants);
     }
-
-    for (const variant of parsed.data.variants) {
-      if (variant.id && existingIds.has(variant.id)) {
-        await prisma.productVariant.update({
-          where: { id: variant.id },
-          data: { name: variant.name, priceCents: variant.priceCents, sortOrder: variant.sortOrder },
-        });
-      } else {
-        await prisma.productVariant.create({
-          data: {
-            productId: id,
-            name: variant.name,
-            priceCents: variant.priceCents,
-            sortOrder: variant.sortOrder,
-          },
-        });
-      }
-    }
-  }
+  });
 
   return NextResponse.json({ ok: true });
 }

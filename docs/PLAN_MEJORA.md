@@ -30,9 +30,12 @@ Verificación: `tsc` sin errores, `next build` compilado, `pnpm audit --prod` co
 | Dominio canónico | Hecho | `appUrl.test.ts` |
 | CI en GitHub Actions | Hecho en código | `.github/workflows/ci.yml`: `tsc` y pruebas. Lint fuera hasta bajar sus errores |
 | Precios y totales del checkout | Hecho en código | `src/lib/pricing.ts`, 13 pruebas. Checkout y vista previa de cupón usan la misma regla |
-| Guardado de variantes | Pendiente | Requiere extraer lógica del formulario de productos |
-| Pruebas end-to-end con Playwright | Pendiente | Requiere base local (Docker) para no gastar CU-horas de Neon |
+| Guardado de variantes | Hecho en código | `src/server/productVariants.ts`, 6 pruebas. Admin y vendedor usan la misma función dentro de una transacción |
+| Pruebas end-to-end con Playwright | Hecho en código | `pnpm test:e2e`, 6 pruebas de solo lectura en `tests/e2e/`. Por defecto `localhost:3000`; con `PLAYWRIGHT_BASE_URL` corren contra producción |
+| Restablecimiento: mínimo 8 caracteres en la página | Hecho en código | Quedaba `minLength={6}` del paso de Fase 0 |
 | Meta: lint sin errores | Pendiente | 68 errores y 118 advertencias. Se atiende en Fase 2 |
+
+Fase 1 cerrada en código: 44 pruebas unitarias y 6 end-to-end. Pendiente de subir: el workflow de CI (`.github/workflows/ci.yml`) por el permiso `workflow` del token.
 
 Nota: `brace-expansion` se quitó de los overrides porque la versión 5 rompía ESLint (`minimatch` 3 la necesita en la versión anterior).
 
