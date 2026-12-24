@@ -18,14 +18,9 @@ export async function POST(req: Request) {
     order = await prisma.order.findFirst({
       where: { id: orderId, userId: auth.userId },
     });
-  } else if (code) {
+  } else if (typeof code === "string" && code.trim()) {
     order = await prisma.order.findFirst({
-      where: {
-        OR: [
-          { pickupCode: code.toUpperCase(), userId: auth.userId },
-          { deliveryCode: code.toUpperCase(), userId: auth.userId },
-        ],
-      },
+      where: { pickupCode: code.trim().toUpperCase(), userId: auth.userId },
     });
   }
 

@@ -86,6 +86,7 @@ function getTimeAgo(iso: string): string {
 }
 
 const ACTIVE_STATUSES = ["CONFIRMED", "READY", "OUT_FOR_DELIVERY"];
+const MAP_STATUSES = ["PENDING", ...ACTIVE_STATUSES];
 
 function buildOrderPoints(order: OrderData, driver?: Driver): MapPoint[] {
   const points: MapPoint[] = [];
@@ -208,8 +209,6 @@ function OrderCard({ order, drivers, onRefresh }: { order: OrderData; drivers: D
 
   const isActive = !["COMPLETED", "CANCELLED"].includes(order.status);
   const cancelled = order.status === "CANCELLED";
-  const assignedDriver = drivers.find((d) => d.id === order.deliveryUser?.id);
-  const mapPoints = buildOrderPoints(order, assignedDriver);
 
   async function handlePingLocation() {
     setPinging(true);
@@ -367,37 +366,6 @@ function OrderCard({ order, drivers, onRefresh }: { order: OrderData; drivers: D
             </div>
           </div>
 
-          {mapPoints.length > 0 && (
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <h4 className="text-xs font-semibold text-[color:var(--muted)] uppercase tracking-wider">
-                  Mapa del envío
-                </h4>
-                {order.deliveryUser && isActive && (
-                  <button
-                    onClick={handlePingLocation}
-                    disabled={pinging}
-                    className="text-[11px] px-2.5 py-1 rounded-lg border border-blue-200 text-blue-700 hover:bg-blue-50 transition-colors disabled:opacity-50"
-                  >
-                    {pinging ? "..." : "📡 Actualizar ubicación"}
-                  </button>
-                )}
-              </div>
-              <AdminDriverMap points={mapPoints} height="260px" />
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-[11px] text-[color:var(--muted)]">
-                <span>🟠 Tienda</span>
-                <span>🔵 Repartidor</span>
-                <span>🔴 Cliente</span>
-                {order.deliveryUser && order.driverLocationAt && (
-                  <span className="ml-auto">Actualizado {getTimeAgo(order.driverLocationAt)}</span>
-                )}
-                {order.deliveryUser && !order.driverLocationAt && (
-                  <span className="ml-auto text-amber-600">Sin ubicación reportada</span>
-                )}
-              </div>
-            </div>
-          )}
-
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
             <div className="rounded-lg bg-[var(--surface)] p-2">
               <div className="text-[10px] text-[color:var(--muted)]">Subtotal</div>
@@ -444,8 +412,21 @@ function OrderCard({ order, drivers, onRefresh }: { order: OrderData; drivers: D
           )}
 
           {/* Action buttons */}
+          {order.deliveryUser && (
+            <div className="text-[11px] text-[color:var(--muted)]">
+              {order.driverLocationAt
+                ? `Ubicación del repartidor actualizada ${getTimeAgo(order.driverLocationAt)}`
+                : "Sin ubicación reportada del repartidor"}
+            </div>
+          )}
+
           {isActive && (
             <div className="flex flex-wrap gap-2">
+              {order.deliveryUser && (
+                <button onClick={handlePingLocation} disabled={pinging} className="text-xs px-3 py-1.5 rounded-lg border border-blue-200 text-blue-700 hover:bg-blue-50 transition-colors disabled:opacity-50">
+                  {pinging ? "..." : "📡 Actualizar ubicación"}
+                </button>
+              )}
               <button onClick={() => setReassigning(!reassigning)} className="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--accent-soft)] transition-colors">
                 {order.deliveryUser ? "🔄 Reasignar" : "👤 Asignar repartidor"}
               </button>
@@ -596,7 +577,7 @@ export default function DeliverySupervisionClient() {
     ? Array.from(
         new Map(
           data.orders
-            .filter((o) => ACTIVE_STATUSES.includes(o.status))
+            .filter((o) => MAP_STATUSES.includes(o.status))
             .flatMap((o) => buildOrderPoints(o, data.drivers.find((d) => d.id === o.deliveryUser?.id)))
             .map((p) => [p.id, p]),
         ).values(),
@@ -696,9 +677,9 @@ export default function DeliverySupervisionClient() {
       {data && showMap && activeMapPoints.length > 0 && (
         <div className="rounded-xl border border-blue-200 bg-blue-50/40 p-4 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-sm font-bold text-blue-900">🗺️ Envíos en curso</h3>
+            <h3 className="text-sm font-bold text-blue-900">🗺️ Pedidos y envíos en curso</h3>
             <span className="text-xs text-blue-700">
-              {data.orders.filter((o) => ACTIVE_STATUSES.includes(o.status)).length} en curso
+              {data.orders.filter((o) => MAP_STATUSES.includes(o.status)).length} en mapa
             </span>
             <button
               onClick={handlePingAll}

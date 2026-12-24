@@ -202,7 +202,7 @@ export default function DeliveryTracker({
   }
 
   async function confirmDelivery(orderId: string) {
-    const code = completeCode[orderId];
+    const code = completeCode[orderId]?.trim().toUpperCase();
     if (!code) {
       toast.error("Ingresa el código de entrega del cliente.");
       return;
@@ -433,6 +433,16 @@ export default function DeliveryTracker({
                   </div>
                   <div className="mt-2 font-medium">{order.customerName}</div>
                   <div className="text-sm text-[color:var(--muted)]">{order.store.name}</div>
+                  {order.customerAddress && <div className="mt-2 text-sm">{order.customerAddress}</div>}
+                  {order.customerLat && order.customerLng && (
+                    <button
+                      type="button"
+                      onClick={(e) => { e.preventDefault(); openMapsUrl(getMapsUrl(order.customerLat, order.customerLng, order.customerAddress)); }}
+                      className="mt-1 text-sm text-[var(--accent-strong)] hover:underline"
+                    >
+                      Ver ubicación del cliente
+                    </button>
+                  )}
                   {order.store.address && (
                     <button
                       type="button"
@@ -535,6 +545,15 @@ export default function DeliveryTracker({
                       {order.customerPhone}
                     </a>
                     {order.customerAddress && <div className="text-sm text-[color:var(--muted)]">{order.customerAddress}</div>}
+                    {order.customerLat && order.customerLng && (
+                      <button
+                        type="button"
+                        onClick={(e) => { e.preventDefault(); openMapsUrl(getMapsUrl(order.customerLat, order.customerLng, order.customerAddress)); }}
+                        className="mt-1 text-sm text-[var(--accent-strong)] hover:underline"
+                      >
+                        Ver ubicación del cliente
+                      </button>
+                    )}
                     <div className="mt-1 text-sm text-[color:var(--muted)]">
                       {order.store.name}
                       {order.store.address && (

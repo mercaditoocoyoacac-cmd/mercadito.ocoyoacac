@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/server/prisma";
-import { requireRole, requireUser } from "@/server/requireUser";
+import { requireRole } from "@/server/requireUser";
 import { notifyCustomerOrderCompleted } from "@/server/notifications";
 import { notifyOrderFinished, notifyOrderOutForDelivery } from "@/server/orderNotifications";
 import { appendStatusTimestamp } from "@/lib/statusTimestamps";
@@ -19,15 +19,16 @@ export async function POST(req: Request) {
 
   const json = await req.json().catch(() => null);
   const { orderId, code, action } = json || {};
+  const normalizedCode = typeof code === "string" ? code.trim().toUpperCase() : "";
 
-  if (!orderId || !code) {
+  if (!orderId || !normalizedCode) {
     return NextResponse.json({ ok: false, error: "Código requerido" }, { status: 400 });
   }
 
   let order;
   if (action === "pickup") {
     order = await prisma.order.findFirst({
-      where: { id: orderId, deliveryCode: code },
+      where: { id: orderId, deliveryCode: normalizedCode },
       include: {
         store: { select: { name: true } },
         user: { select: { name: true, phone: true } },
@@ -35,7 +36,7 @@ export async function POST(req: Request) {
     });
   } else {
     order = await prisma.order.findFirst({
-      where: { id: orderId, pickupCode: code },
+      where: { id: orderId, pickupCode: normalizedCode },
       include: {
         store: { select: { name: true } },
         user: { select: { name: true, phone: true } },
@@ -97,12 +98,11 @@ export async function POST(req: Request) {
 }
 
 export async function GET(req: Request) {
-  const auth = await requireUser();
+  const auth = await requireRole("DELIVERY", "VENDOR", "ADMIN");
   if (!auth.ok) return auth.res;
 
   const { searchParams } = new URL(req.url);
   const code = searchParams.get("code");
-  const type = searchParams.get("type") || "delivery";
 
   if (!code) {
     return NextResponse.json({ ok: false, error: "Código requerido" }, { status: 400 });
@@ -110,17 +110,17 @@ export async function GET(req: Request) {
 
   try {
     let rawCode = code;
-    
+
     try {
       const data = JSON.parse(code);
       rawCode = data.code;
     } catch {
     }
-    
-    const codeField = type === "pickup" ? { pickupCode: rawCode } : { deliveryCode: rawCode };
-    
+
+    const normalizedCode = String(rawCode).trim().toUpperCase();
+
     const order = await prisma.order.findFirst({
-      where: codeField,
+      where: { OR: [{ deliveryCode: normalizedCode }, { pickupCode: normalizedCode }] },
       select: {
         id: true,
         customerName: true,

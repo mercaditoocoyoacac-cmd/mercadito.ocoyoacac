@@ -40,6 +40,11 @@ export function Dialog({
 }: DialogProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const previousActiveElement = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (open) {
@@ -48,7 +53,7 @@ export function Dialog({
       titleRef.current?.focus();
       
       const handleKeyDown = (e: KeyboardEvent) => {
-        if (e.key === "Escape" && closeOnEscape) onClose();
+        if (e.key === "Escape" && closeOnEscape) onCloseRef.current();
         if (e.key === "Tab") {
           const focusableElements = document.querySelectorAll<HTMLElement>(
             'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
@@ -73,7 +78,7 @@ export function Dialog({
         previousActiveElement.current?.focus();
       };
     }
-  }, [open, closeOnEscape, onClose]);
+  }, [open, closeOnEscape]);
 
   if (!open) return null;
 
