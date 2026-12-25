@@ -87,7 +87,7 @@ export function AddressCard({
           </div>
           <p className="mt-1 text-sm text-[color:var(--muted)] truncate">{fullAddress}</p>
           {address.instructions && (
-            <p className="mt-1 text-xs text-[color:var(--muted)] italic">"{address.instructions}"</p>
+            <p className="mt-1 text-xs text-[color:var(--muted)] italic">&quot;{address.instructions}&quot;</p>
           )}
         </div>
 

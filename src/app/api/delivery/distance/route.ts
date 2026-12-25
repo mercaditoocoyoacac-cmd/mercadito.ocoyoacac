@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/server/requireUser";
-import { rateLimit, getClientIP } from "@/server/rateLimit";
+import { rateLimit } from "@/lib/rate-limit";
+import { clientIpFrom } from "@/lib/client-ip";
 import { getRouteDistanceKm } from "@/server/directions";
 import { haversineDistance } from "@/lib/geo";
 
@@ -8,8 +9,9 @@ export async function GET(req: Request) {
   const auth = await requireUser();
   if (!auth.ok) return auth.res;
 
-  const ip = getClientIP(req);
-  if (!rateLimit(`route-dist:${ip}`).success) {
+  const ip = clientIpFrom(req.headers);
+  const limit = await rateLimit(`route-dist:${ip}`, { intervalMs: 60_000, max: 10 });
+  if (!limit.ok) {
     return NextResponse.json({ ok: false, error: "Demasiadas solicitudes" }, { status: 429 });
   }
 

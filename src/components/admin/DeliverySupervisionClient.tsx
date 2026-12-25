@@ -206,6 +206,12 @@ function OrderCard({ order, drivers, onRefresh }: { order: OrderData; drivers: D
   const [actionMsg, setActionMsg] = useState<string | null>(null);
   const [notifying, setNotifying] = useState(false);
   const [pinging, setPinging] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
 
   const isActive = !["COMPLETED", "CANCELLED"].includes(order.status);
   const cancelled = order.status === "CANCELLED";
@@ -461,7 +467,7 @@ function OrderCard({ order, drivers, onRefresh }: { order: OrderData; drivers: D
               >
                 <option value="">— Seleccionar —</option>
                 {drivers.map((d) => {
-                  const online = Date.now() - new Date(d.updatedAt).getTime() < 120000;
+                  const online = now - new Date(d.updatedAt).getTime() < 120000;
                   const contact = d.phone ? ` — ${d.phone}` : "";
                   return (
                     <option key={d.id} value={d.id}>

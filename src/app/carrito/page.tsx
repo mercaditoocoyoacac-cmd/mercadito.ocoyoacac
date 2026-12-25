@@ -336,7 +336,6 @@ export default function CarritoPage() {
 
   useEffect(() => {
     if (fulfillmentType !== "DELIVERY" || !storeLat || !storeLng || !customerLat || !customerLng) {
-      setRouteKm(null);
       return;
     }
     let cancelled = false;
@@ -678,7 +677,7 @@ export default function CarritoPage() {
                 const isUpdating = updatingQty[cartKey];
 
                 return (
-                  <Card variant="default" hover={false} className={`${item.product.isUnavailable ? "border-red-200 bg-red-50/50" : ""}`}>
+                  <Card key={cartKey} variant="default" hover={false} className={`${item.product.isUnavailable ? "border-red-200 bg-red-50/50" : ""}`}>
                     <CardContent className="p-4 gap-4">
                       <div className="flex items-start gap-4">
                         <div className="relative h-16 w-16 shrink-0 rounded-xl bg-[var(--accent-soft)] flex items-center justify-center overflow-hidden">

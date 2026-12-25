@@ -292,7 +292,7 @@ export function AdminOrdersClient({ orders, deliverySettings: initialSettings }:
             </div>
             <div className="rounded-lg bg-[var(--surface)] px-4 py-3 flex items-center">
               <span className="text-xs text-[color:var(--muted)]">
-                Las zonas configuradas en "Zonas Envío" tienen prioridad sobre esta tarifa.
+                Las zonas configuradas en &quot;Zonas Envío&quot; tienen prioridad sobre esta tarifa.
               </span>
             </div>
           </div>

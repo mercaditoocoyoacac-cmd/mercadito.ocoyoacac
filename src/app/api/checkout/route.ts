@@ -3,7 +3,8 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/server/prisma";
 import { requireUser } from "@/server/requireUser";
-import { rateLimit, getClientIP } from "@/server/rateLimit";
+import { rateLimit } from "@/lib/rate-limit";
+import { clientIpFrom } from "@/lib/client-ip";
 import { isStoreOpen } from "@/lib/schedule";
 import { sendTextNotification } from "@/server/notifications";
 import { notifyOrderCreated } from "@/server/orderNotifications";
@@ -41,10 +42,10 @@ const CheckoutSchema = z.object({
 });
 
 export async function POST(req: Request) {
-  const ip = getClientIP(req);
-  const { success } = rateLimit(`checkout:${ip}`);
-  
-  if (!success) {
+  const ip = clientIpFrom(req.headers);
+  const limit = await rateLimit(`checkout:${ip}`, { intervalMs: 60_000, max: 10 });
+
+  if (!limit.ok) {
     return NextResponse.json(
       { ok: false, error: "Demasiadas solicitudes. Espera un momento." },
       { status: 429 }

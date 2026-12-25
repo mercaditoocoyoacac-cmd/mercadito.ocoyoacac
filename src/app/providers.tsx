@@ -6,7 +6,6 @@ import { LayoutGroup } from "framer-motion";
 import { Capacitor } from "@capacitor/core";
 import SplashScreen from "@/components/ui/SplashScreen";
 import { SwipeBack } from "@/components/ui/SwipeBack";
-import { OfflineDetector } from "@/components/ui/OfflineDetector";
 import { syncFloatingBubble } from "@/lib/floatingBubble";
 
 function emitBubble(detail: { title: string; body: string; url?: string; type?: string; orderId?: string }) {
@@ -80,7 +79,6 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <LayoutGroup>
         <SplashScreen>
           <SwipeBack>
-            <OfflineDetector />
             {children}
           </SwipeBack>
         </SplashScreen>

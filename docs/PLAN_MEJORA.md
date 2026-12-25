@@ -40,10 +40,18 @@ Fase 1 cerrada en código: 44 pruebas unitarias y 6 end-to-end. Pendiente de sub
 Nota: `brace-expansion` se quitó de los overrides porque la versión 5 rompía ESLint (`minimatch` 3 la necesita en la versión anterior).
 
 ## Fase 2 · Refactor
-- Un solo formulario de producto para admin y vendedor.
-- Un solo módulo de límites de intentos (`src/lib/rate-limit.ts`; eliminar `src/server/rateLimit.ts` cuando no tenga usos).
-- Eliminar código muerto (`src/components/delivery/DeliveryOrders.tsx`) y el `OfflineDetector` duplicado.
-- Dividir componentes de más de 700 líneas.
+
+| Tarea | Estado | Notas |
+|---|---|---|
+| Un solo módulo de límites de intentos | Hecho en código | `src/lib/rate-limit.ts`. Checkout y distancia de envío migrados; `src/server/rateLimit.ts` eliminado |
+| Código muerto y duplicado | Hecho en código | Eliminados `DeliveryOrders.tsx` (sin usos) y el stub `OfflineDetector` de `ui/`. Queda el real en `layout.tsx` |
+| Errores de lint sin regla de React | Hecho en código | `jsx-key` en carrito, `purity` en supervisión (ahora con reloj de estado), 8 comillas en JSX |
+| Regla `react-hooks/set-state-in-effect` | Decisión | Bajada a advertencia. Son cargas de datos al montar (patrón válido). Refactor a fondo queda para una tanda propia |
+| `any` (31 errores) | Pendiente | Próxima tanda. Mayoría en `src/server/informes.ts` |
+| Un solo formulario de producto para admin y vendedor | Pendiente | Duplicado en `admin/productos` y `vendor/productos` |
+| Dividir componentes de más de 700 líneas | Pendiente | Después de bajar los `any` |
+
+Estado al cierre de la tanda: lint 31 errores (todos `any`) y 144 advertencias; `tsc` sin errores; 44 pruebas unitarias en verde.
 
 ## Fase 3 · Experiencia y operación
 - Nombres distintos para el código de la tienda y el del cliente.

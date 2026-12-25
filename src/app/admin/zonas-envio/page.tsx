@@ -237,7 +237,7 @@ export default function ZonasEnvioPage() {
         <div className="order-2 space-y-3 lg:order-1">
           {zones.length === 0 && !editingZone && (
             <div className="rounded-xl border border-dashed border-[var(--border)] p-6 text-center text-sm text-[color:var(--muted)]">
-              No hay zonas de riesgo definidas. Haz clic en "Dibujar nueva zona" para comenzar.
+              No hay zonas de riesgo definidas. Haz clic en &quot;Dibujar nueva zona&quot; para comenzar.
             </div>
           )}
 

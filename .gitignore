@@ -61,3 +61,8 @@ prisma.config.ts
 
 # separate project: imss-umf-turnos (independent git repo)
 /imss-umf-turnos/
+
+# Playwright
+/test-results/
+/playwright-report/
+/playwright/.cache/

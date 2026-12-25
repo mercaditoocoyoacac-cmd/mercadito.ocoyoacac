@@ -326,7 +326,7 @@ export default function VendorMembresiaPage() {
                     <div className="mt-2 rounded-lg bg-green-50 border border-green-200 px-3 py-2 text-sm">
                       <div className="flex items-center gap-2 text-green-700 font-medium">
                         <svg aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
-                        Cupón "{couponData.code}" aplicado
+                        Cupón &quot;{couponData.code}&quot; aplicado
                       </div>
                       <div className="mt-1 text-green-600">
                         Ahorras {formatMoney(couponData.savings, "MXN")} — Total: {formatMoney(couponData.finalPrice, "MXN")}/mes
