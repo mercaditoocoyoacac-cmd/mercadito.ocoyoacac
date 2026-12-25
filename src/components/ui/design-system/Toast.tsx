@@ -62,7 +62,7 @@ export const toast = {
   
   promise: <T,>(
     promise: Promise<T>,
-    messages: { loading: string; success: string | ((data: T) => string); error: string | ((error: any) => string) }
+    messages: { loading: string; success: string | ((data: T) => string); error: string | ((error: unknown) => string) }
   ) => sonnerToast.promise(promise, { ...messages }),
 
   custom: (component: React.ReactNode, options?: ToastOptions) => 

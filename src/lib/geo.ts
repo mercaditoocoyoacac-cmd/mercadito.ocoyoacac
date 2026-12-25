@@ -53,8 +53,8 @@ export function calcDeliveryFeeCents(distanceKm: number, config?: DeliveryFeeCon
 function isNativeApp(): boolean {
   if (typeof window === "undefined") return false;
   try {
-    const Cap = (window as any).Capacitor;
-    return Cap && typeof Cap.isNativePlatform === "function" && Cap.isNativePlatform();
+    const Cap = (window as Window & { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
+    return Boolean(Cap?.isNativePlatform?.());
   } catch {
     return false;
   }

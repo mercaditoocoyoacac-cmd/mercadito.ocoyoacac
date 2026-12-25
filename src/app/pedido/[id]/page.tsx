@@ -10,6 +10,7 @@ import { OrderModifyButton } from "@/components/orders/OrderModifyButton";
 import { formatMoney } from "@/lib/format";
 import { formatDateTimeInMexico } from "@/lib/dates";
 import { Card, CardContent, CardHeader, CardTitle, OrderTimeline, OrderStatusBadge } from "@/components/ui/design-system";
+import type { OrderStatus } from "@/components/ui/design-system/OrderTimeline";
 import { maybeSendReadyReminder } from "@/server/readyReminder";
 
 export default async function PedidoPage({
@@ -61,8 +62,8 @@ export default async function PedidoPage({
   };
 
   const timelineData = {
-    currentStatus: order.status as any,
-    status: order.status as any,
+    currentStatus: order.status as OrderStatus,
+    status: order.status as OrderStatus,
     fulfillmentType: order.fulfillmentType,
     pickupCode: order.pickupCode ?? undefined,
     deliveryAddress: order.customerAddress ?? undefined,
@@ -94,7 +95,7 @@ export default async function PedidoPage({
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <OrderStatusBadge status={order.status as any} size="lg" fulfillmentType={order.fulfillmentType} />
+            <OrderStatusBadge status={order.status as OrderStatus} size="lg" fulfillmentType={order.fulfillmentType} />
           </div>
         </div>
       </div>

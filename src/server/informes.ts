@@ -1,3 +1,4 @@
+import type { OrderStatus, Prisma } from '@prisma/client';
 import { prisma } from '@/server/prisma';
 
 export type ReportKey = 'resumen' | 'ventas' | 'productos' | 'pedidos' | 'clientes' | 'costos';
@@ -259,7 +260,7 @@ function sumBy<T>(items: T[], pick: (item: T) => number) {
   return items.reduce((total, item) => total + (pick(item) || 0), 0);
 }
 
-function subtotalOf(order: any) {
+function subtotalOf(order: { subtotalCents?: number | null; totalCents?: number | null; deliveryCents?: number | null; couponDiscountCents?: number | null }) {
   if (typeof order.subtotalCents === 'number' && order.subtotalCents > 0) return order.subtotalCents;
   return Math.max(0, (order.totalCents || 0) - (order.deliveryCents || 0) - (order.couponDiscountCents || 0));
 }
@@ -275,11 +276,11 @@ function emptyDaily(date: string): InformeDailyRow {
 export async function buildInforme(searchParams: URLSearchParams): Promise<Informe> {
   const filters = parseInformeFilters(searchParams);
 
-  const where: any = { createdAt: { gte: dayStart(filters.from), lte: dayEnd(filters.to) } };
+  const where: Prisma.OrderWhereInput = { createdAt: { gte: dayStart(filters.from), lte: dayEnd(filters.to) } };
   if (filters.storeId !== 'all') where.storeId = filters.storeId;
-  if (filters.status !== 'all') where.status = filters.status;
+  if (filters.status !== 'all') where.status = filters.status as OrderStatus;
 
-  const receiptWhere: any = {
+  const receiptWhere: Prisma.PaymentReceiptWhereInput = {
     issuedAt: { gte: dayStart(filters.from), lte: dayEnd(filters.to) },
     status: 'PAID',
   };
@@ -306,11 +307,9 @@ export async function buildInforme(searchParams: URLSearchParams): Promise<Infor
     }),
   ]);
 
-  const orderList = orders as any[];
-
-  const orderRows: InformeOrder[] = orderList.map((order) => {
-    const items = Array.isArray(order.items) ? order.items : [];
-    const itemCount = items.reduce((total: number, item: any) => total + (item.quantity || 0), 0);
+  const orderRows: InformeOrder[] = orders.map((order) => {
+    const items = order.items;
+    const itemCount = items.reduce((total, item) => total + (item.quantity || 0), 0);
     return {
       id: order.id,
       code: `#${String(order.id).slice(-6).toUpperCase()}`,
@@ -328,7 +327,7 @@ export async function buildInforme(searchParams: URLSearchParams): Promise<Infor
       customerAddress: order.customerAddress || '',
       notes: order.notes || '',
       itemCount,
-      itemsLabel: items.map((item: any) => `${item.quantity || 0} × ${item.name}`).join(', '),
+      itemsLabel: items.map((item) => `${item.quantity || 0} × ${item.name}`).join(', '),
       subtotalCents: subtotalOf(order),
       deliveryCents: order.deliveryCents || 0,
       couponDiscountCents: order.couponDiscountCents || 0,
@@ -347,7 +346,7 @@ export async function buildInforme(searchParams: URLSearchParams): Promise<Infor
   const commissionCents = sumBy(completed, (order) => order.commissionCents);
   const vendorPayoutCents = sumBy(completed, (order) => order.vendorPayoutCents);
   const couponDiscountCents = sumBy(completed, (order) => order.couponDiscountCents);
-  const membershipCents = sumBy(receipts as any[], (receipt) => receipt.amountCents);
+  const membershipCents = sumBy(receipts, (receipt) => receipt.amountCents);
   const totalOrders = orderRows.length;
   const cancellationRate = totalOrders > 0 ? (cancelled.length / totalOrders) * 100 : 0;
   const averageTicketCents = completed.length > 0 ? Math.round(salesCents / completed.length) : 0;
@@ -502,7 +501,7 @@ export async function buildInforme(searchParams: URLSearchParams): Promise<Infor
     if (order.status === 'CANCELLED') current.cancelled += 1;
   }
 
-  for (const receipt of receipts as any[]) {
+  for (const receipt of receipts) {
     const current = getDaily(dayKey(receipt.issuedAt));
     current.membershipCents += receipt.amountCents || 0;
   }
@@ -552,7 +551,7 @@ export async function buildInforme(searchParams: URLSearchParams): Promise<Infor
     if (order.status === 'CANCELLED') current.cancelled += 1;
   }
 
-  for (const receipt of receipts as any[]) {
+  for (const receipt of receipts) {
     const current = getStore(receipt.storeId, receipt.store?.name || 'Sin tienda');
     current.membershipCents += receipt.amountCents || 0;
   }
@@ -562,7 +561,7 @@ export async function buildInforme(searchParams: URLSearchParams): Promise<Infor
     .sort((a, b) => b.salesCents - a.salesCents || b.orders - a.orders);
 
   const productMap = new Map<string, InformeProductRow>();
-  for (const order of orderList) {
+  for (const order of orders) {
     if (order.status === 'CANCELLED') continue;
     for (const item of order.items || []) {
       const key = `${order.storeId}::${item.name}`;

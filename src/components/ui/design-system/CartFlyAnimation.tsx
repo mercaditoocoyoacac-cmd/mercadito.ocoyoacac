@@ -92,7 +92,7 @@ export function useCartFly() {
   const triggerFly = (triggerElement: HTMLButtonElement) => {
     if (cartButtonRef.current) {
       // Store trigger element reference globally for the animation
-      (window as any).__cartFlyTrigger = triggerElement;
+      (window as Window & { __cartFlyTrigger?: unknown }).__cartFlyTrigger = triggerElement;
       setFlyTrigger(t => t + 1);
     }
   };

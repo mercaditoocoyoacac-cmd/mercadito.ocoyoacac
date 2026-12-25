@@ -43,6 +43,15 @@ interface ProfileData {
   addresses?: Address[];
 }
 
+interface ActiveOrder {
+  id: string;
+  status: string;
+  pickupCode: string | null;
+  arrivedAt: string | null;
+  arrivalConfirmedAt: string | null;
+  store: { name: string };
+}
+
 interface Address {
   id: string;
   label: string;
@@ -74,7 +83,7 @@ export default function ProfilePage() {
   });
 
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null);
-  const [activeOrders, setActiveOrders] = useState<any[]>([]);
+  const [activeOrders, setActiveOrders] = useState<ActiveOrder[]>([]);
 
   const [verifyModal, setVerifyModal] = useState<{ open: boolean; type: string; target: string }>({
     open: false,

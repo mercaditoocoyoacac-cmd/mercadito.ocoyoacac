@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import type { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "@/server/prisma";
 import { requireRole } from "@/server/requireUser";
@@ -76,7 +77,7 @@ export async function PUT(
 
   const coupon = await prisma.membershipCoupon.update({
     where: { id },
-    data: data as any,
+    data: data as Prisma.MembershipCouponUpdateInput,
     include: {
       users: {
         include: { user: { select: { id: true, name: true, email: true } } },

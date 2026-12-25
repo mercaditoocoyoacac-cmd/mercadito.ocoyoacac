@@ -160,8 +160,8 @@ export default function ZonasEnvioPage() {
       isActive: editingZone.isActive ?? true,
     };
 
-    if ((editingZone as any).id) {
-      await fetch(`/api/admin/delivery-zones/${(editingZone as any).id}`, {
+    if (editingZone?.id) {
+      await fetch(`/api/admin/delivery-zones/${editingZone.id}`, {
         method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
       });
     } else {

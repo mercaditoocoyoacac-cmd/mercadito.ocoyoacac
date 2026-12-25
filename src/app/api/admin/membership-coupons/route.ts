@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import type { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "@/server/prisma";
 import { requireRole } from "@/server/requireUser";
@@ -82,7 +83,7 @@ export async function POST(req: Request) {
 
   const coupon = await prisma.membershipCoupon.create({
     data: {
-      ...data as any,
+      ...(data as Prisma.MembershipCouponCreateInput),
       users: parsed.data.userIds ? {
         create: parsed.data.userIds.map((userId) => ({ userId })),
       } : undefined,

@@ -108,7 +108,24 @@ export async function POST(req: Request) {
         isApproved: true,
         plan: "FREE",
       },
-      select: { id: true, name: true, slug: true },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        category: true,
+        description: true,
+        phone: true,
+        address: true,
+        imageUrl: true,
+        isActive: true,
+        latitude: true,
+        longitude: true,
+        openTime: true,
+        closeTime: true,
+        scheduleDays: true,
+        scheduleDetails: true,
+        createdAt: true,
+      },
     });
 
     await prisma.user.update({
@@ -116,38 +133,13 @@ export async function POST(req: Request) {
       data: { role: "VENDOR" },
     });
 
-  const s = store as any;
   return NextResponse.json({
     ok: true,
-    store: s
-      ? {
-          id: s.id,
-          name: s.name,
-          slug: s.slug,
-          category: s.category,
-          description: s.description ?? null,
-          phone: s.phone ?? null,
-          address: s.address ?? null,
-          imageUrl: s.imageUrl ?? null,
-          isActive: s.isActive,
-          latitude: s.latitude ?? null,
-          longitude: s.longitude ?? null,
-          openTime: s.openTime ?? null,
-          closeTime: s.closeTime ?? null,
-          scheduleDays: s.scheduleDays,
-          scheduleDetails: s.scheduleDetails,
-          createdAt: s.createdAt?.toISOString() ?? null,
-          subscription: s.subscription
-            ? {
-                status: s.subscription.status,
-                startDate: s.subscription.startDate.toISOString(),
-                endDate: s.subscription.endDate.toISOString(),
-                discountEndDate: s.subscription.discountEndDate?.toISOString() ?? null,
-                createdAt: s.subscription.createdAt.toISOString(),
-              }
-            : null,
-        }
-      : null,
+    store: {
+      ...store,
+      createdAt: store.createdAt.toISOString(),
+      subscription: null,
+    },
   });
   } catch (error) {
     console.error("[vendor/store] Error creating store:", error);

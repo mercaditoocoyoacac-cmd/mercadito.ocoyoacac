@@ -34,7 +34,7 @@ export default async function StorefrontPage({
   });
   if (!store || !store.isActive) return notFound();
 
-  const open = store.category === "SERVICIOS" ? true : isStoreOpen(store as any);
+  const open = store.category === "SERVICIOS" ? true : isStoreOpen(store);
   const isPremium = isStorePremium(store);
 
   const [ratingAgg, products] = await Promise.all([
@@ -75,7 +75,7 @@ export default async function StorefrontPage({
 
   const reviewCount = ratingAgg._count._all;
   const rating = ratingAgg._avg.storeScore ?? null;
-  const scheduleLabel = store.category === "SERVICIOS" ? null : getTodayScheduleLabel(store as any);
+  const scheduleLabel = store.category === "SERVICIOS" ? null : getTodayScheduleLabel(store);
 
   const storePromotions = isStorePremium(store) ? await prisma.promotion.findMany({
     where: {

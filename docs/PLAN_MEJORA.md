@@ -47,11 +47,13 @@ Nota: `brace-expansion` se quitó de los overrides porque la versión 5 rompía 
 | Código muerto y duplicado | Hecho en código | Eliminados `DeliveryOrders.tsx` (sin usos) y el stub `OfflineDetector` de `ui/`. Queda el real en `layout.tsx` |
 | Errores de lint sin regla de React | Hecho en código | `jsx-key` en carrito, `purity` en supervisión (ahora con reloj de estado), 8 comillas en JSX |
 | Regla `react-hooks/set-state-in-effect` | Decisión | Bajada a advertencia. Son cargas de datos al montar (patrón válido). Refactor a fondo queda para una tanda propia |
-| `any` (31 errores) | Pendiente | Próxima tanda. Mayoría en `src/server/informes.ts` |
-| Un solo formulario de producto para admin y vendedor | Pendiente | Duplicado en `admin/productos` y `vendor/productos` |
-| Dividir componentes de más de 700 líneas | Pendiente | Después de bajar los `any` |
+| `any` (31 errores) | Hecho en código | Tipos de Prisma en `informes.ts` y pedidos; `Toast`, `PWA`, `geo`, `Dialog` tipados |
+| Bug: respuesta de `POST /api/vendor/store` vacía | Hecho en código | El `select` no traía los campos que la respuesta devolvía; el `as any` lo ocultaba. Ahora coinciden |
+| `HelpTip` duplicado (3 copias) | Hecho en código | `src/components/ui/HelpTip.tsx` |
+| Un solo formulario de producto para admin y vendedor | Pendiente | Tres formularios: `admin/productos` (`ProductForm`), `vendor/productos/nuevo` y `vendor/productos/[id]`. Requiere unificar campos y guardado; probar en navegador |
+| Archivos de más de 700 líneas | Pendiente | `carrito/page.tsx` (1091), `NavBar.tsx` (1080), `InformesClient.tsx` (860), `vendor/productos/[id]` (741), `DeliverySupervisionClient.tsx` (738), `admin/cupones` (735), `admin/productos` (730). Dividir en subcomponentes y probar flujos interactivos |
 
-Estado al cierre de la tanda: lint 31 errores (todos `any`) y 144 advertencias; `tsc` sin errores; 44 pruebas unitarias en verde.
+Estado: lint 0 errores (144 advertencias); `tsc` sin errores; 44 pruebas unitarias en verde. Fase 2 abierta: faltan el formulario unificado y los archivos grandes.
 
 ## Fase 3 · Experiencia y operación
 - Nombres distintos para el código de la tienda y el del cliente.

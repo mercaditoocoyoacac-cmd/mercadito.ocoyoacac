@@ -47,7 +47,7 @@ export async function GET(req: Request) {
 
     for (const store of stores) {
       if (store.promotions.length === 0) continue;
-      if (!isStoreOpenToday(store as any)) continue;
+      if (!isStoreOpenToday(store)) continue;
 
       await sendPromotionsToStoreCustomers(store.id, store.name);
       notified++;

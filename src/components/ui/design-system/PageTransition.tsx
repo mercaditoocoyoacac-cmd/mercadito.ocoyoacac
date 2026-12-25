@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, type HTMLMotionProps } from "framer-motion";
 import { type ReactNode } from "react";
 
 interface PageTransitionProps {
@@ -76,7 +76,7 @@ export function StaggerContainer({ children, className = "", delayChildren = 0.1
   );
 }
 
-export function StaggerItem({ children, className = "", ...props }: { children: ReactNode; className?: string } & Record<string, any>) {
+export function StaggerItem({ children, className = "", ...props }: { children: ReactNode; className?: string } & Omit<HTMLMotionProps<"div">, "variants" | "className" | "children">) {
   return (
     <motion.div
       className={className}

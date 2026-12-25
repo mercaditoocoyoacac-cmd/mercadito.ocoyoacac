@@ -31,10 +31,14 @@ export function PWA() {
     };
     navigator.serviceWorker.addEventListener("controllerchange", handleControllerChange);
 
-    let deferredPrompt: any = null;
+    type BeforeInstallPromptEvent = Event & {
+      prompt: () => Promise<void>;
+      userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+    };
+    let deferredPrompt: BeforeInstallPromptEvent | null = null;
     const handleBeforeInstallPrompt = (event: Event) => {
       event.preventDefault();
-      deferredPrompt = event;
+      deferredPrompt = event as BeforeInstallPromptEvent;
       window.setTimeout(() => {
         if (deferredPrompt && !localStorage.getItem("pwa-install-dismissed")) {
           showInstallPrompt(deferredPrompt);
@@ -44,7 +48,7 @@ export function PWA() {
 
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
 
-    function showInstallPrompt(promptEvent: any) {
+    function showInstallPrompt(promptEvent: BeforeInstallPromptEvent) {
       if (document.getElementById("pwa-install-banner")) return;
 
       const banner = document.createElement("div");

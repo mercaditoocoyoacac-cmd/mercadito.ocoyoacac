@@ -5,6 +5,7 @@ import { getSession } from "@/server/session";
 import { formatDateTimeInMexico } from "@/lib/dates";
 import { formatMoney } from "@/lib/format";
 import { getStatusLabel } from "@/lib/labels";
+import type { OrderStatus } from "@/components/ui/design-system/OrderTimeline";
 import { PullToRefreshWrapper } from "@/components/ui/PullToRefreshWrapper";
 import { Card, CardContent, Button, EmptyState, Badge, OrderStatusBadge, Skeleton, SkeletonCard } from "@/components/ui/design-system";
 
@@ -106,7 +107,7 @@ export default async function MisPedidosPage() {
                         <span className="font-mono text-sm font-semibold text-[var(--foreground)]">
                           #{order.id.slice(-8).toUpperCase()}
                         </span>
-                        <OrderStatusBadge status={order.status as any} size="md" fulfillmentType={order.fulfillmentType} />
+                        <OrderStatusBadge status={order.status as OrderStatus} size="md" fulfillmentType={order.fulfillmentType} />
                         <Badge variant="neutral" size="sm">
                           {order.fulfillmentType === "PICKUP" ? "📍 Recoger en tienda" : "🚚 Entrega a domicilio"}
                         </Badge>

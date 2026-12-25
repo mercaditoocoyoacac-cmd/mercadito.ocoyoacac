@@ -11,7 +11,7 @@ export function MobileAppBanner() {
   useEffect(() => {
     const ua = navigator.userAgent.toLowerCase();
     const android = /android/i.test(ua);
-    const standalone = window.matchMedia("(display-mode: standalone)").matches || (window.navigator as any).standalone === true;
+    const standalone = window.matchMedia("(display-mode: standalone)").matches || (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
     const nativeApp = Capacitor.isNativePlatform();
 
     setIsAndroid(android);

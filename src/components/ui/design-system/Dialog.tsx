@@ -194,7 +194,7 @@ export function ConfirmDialog({
           <Button variant="ghost" onClick={onClose} disabled={loading}>
             {cancelText}
           </Button>
-          <Button variant={variant as any} onClick={onConfirm} loading={loading}>
+          <Button variant={variant === "warning" ? "primary" : variant} onClick={onConfirm} loading={loading}>
             {confirmText}
           </Button>
         </div>
