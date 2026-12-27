@@ -4,6 +4,8 @@ import { CategoryFilter } from "@/components/ui/CategoryFilter";
 import { StoreCard } from "@/components/storefront/StoreCard";
 import type { Metadata } from "next";
 import { EmptyState } from "@/components/ui/design-system";
+import { BannerCarousel } from "@/components/home/BannerCarousel";
+import { getBannerEneroItems } from "@/server/bannerEnero";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/tiendas" },
@@ -99,6 +101,7 @@ export default async function TiendasPage({
   const categoryLookup = Object.fromEntries(allCategories.map((c) => [c.key, c]));
   const hasFilters = Boolean(validCategory || qTrim);
   const totalStores = storesWithProducts.length;
+  const bannerItems = hasFilters ? [] : await getBannerEneroItems();
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-20 pt-10 lg:pt-14">
@@ -110,6 +113,12 @@ export default async function TiendasPage({
             : "Compra directo a negocios locales, con entrega a domicilio."}
         </p>
       </header>
+
+      {bannerItems.length > 0 ? (
+        <div className="mt-6">
+          <BannerCarousel key={bannerItems.map((item) => item.id).join(",")} items={bannerItems} variant="compact" />
+        </div>
+      ) : null}
 
       <div className="mt-8 flex flex-col gap-3">
         <form

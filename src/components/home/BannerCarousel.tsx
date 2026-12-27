@@ -28,7 +28,14 @@ function nearestSlide(list: HTMLUListElement, slides: HTMLElement[]) {
   return best;
 }
 
-export function BannerCarousel({ items }: { items: BannerItem[] }) {
+export function BannerCarousel({
+  items,
+  variant = "home",
+}: {
+  items: BannerItem[];
+  variant?: "home" | "compact";
+}) {
+  const compact = variant === "compact";
   const listRef = useRef<HTMLUListElement>(null);
   const [playing, setPlaying] = useState(true);
   const [holding, setHolding] = useState(false);
@@ -57,8 +64,8 @@ export function BannerCarousel({ items }: { items: BannerItem[] }) {
   }, [order]);
 
   return (
-    <section aria-labelledby="banner-enero-titulo" className="py-10 lg:py-14">
-      <div className="mx-auto flex max-w-6xl items-end justify-between gap-4 px-4">
+    <section aria-labelledby="banner-enero-titulo" className={compact ? "py-2" : "py-10 lg:py-14"}>
+      <div className={`mx-auto flex max-w-6xl items-end justify-between gap-4 ${compact ? "" : "px-4"}`}>
         <div>
           <h2 id="banner-enero-titulo" className="text-2xl font-bold tracking-tight sm:text-3xl">
             {BANNER_ENERO.title}
@@ -91,7 +98,7 @@ export function BannerCarousel({ items }: { items: BannerItem[] }) {
       >
         <ul
           ref={listRef}
-          className="relative mx-auto flex max-w-6xl snap-x snap-mandatory list-none gap-3 overflow-x-auto overscroll-x-contain py-1 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] scroll-pl-[max(1rem,env(safe-area-inset-left))] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className={`relative mx-auto flex max-w-6xl snap-x snap-mandatory list-none gap-3 overflow-x-auto overscroll-x-contain py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${compact ? "" : "pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] scroll-pl-[max(1rem,env(safe-area-inset-left))]"}`}
         >
           {order.map((item, index) => (
             <li
