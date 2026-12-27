@@ -148,7 +148,7 @@ export function ProductCard({
               )}
             </div>
           </div>
-          <div className="mt-3 pt-3 border-t border-[var(--border)] flex items-center gap-2">
+          <div className="mt-3 pt-3 border-t border-[var(--border)] flex flex-wrap items-center gap-2">
             {isService ? (
               <Button
                 variant="primary"
@@ -170,7 +170,7 @@ export function ProductCard({
               <select aria-label="Seleccionar"
                 value={selectedVariant || ""}
                 onChange={(e) => setSelectedVariant(e.target.value || null)}
-                className="flex-1 rounded-md border border-[var(--border)] bg-[var(--card-bg)] px-2 py-1.5 text-xs outline-none focus:border-[var(--accent)]"
+                className="w-full rounded-md border border-[var(--border)] bg-[var(--card-bg)] px-2 py-1.5 text-xs outline-none focus:border-[var(--accent)]"
                 disabled={loading || product.isUnavailable}
               >
                 <option value="">Seleccionar</option>
@@ -195,6 +195,7 @@ export function ProductCard({
             <Button
               variant="primary"
               size="sm"
+              fullWidth={!product.sellByWeight}
               loading={loading}
               disabled={isBlocked}
               onClick={() => onAddToCart({ productId: product.id, variantId: selectedVariant || undefined, weightGrams: product.sellByWeight ? weight : undefined })}
@@ -285,7 +286,7 @@ export function ProductCard({
             </span>
           ) : null}
         </div>
-        <div className="mt-3 pt-3 border-t border-[var(--border)] flex items-center gap-2">
+        <div className="mt-3 pt-3 border-t border-[var(--border)] flex flex-wrap items-center gap-2">
           {isService ? (
             <Button
               variant={variant === "compact" ? "ghost" : "primary"}
@@ -307,7 +308,7 @@ export function ProductCard({
             <select aria-label="Seleccionar opción"
               value={selectedVariant || ""}
               onChange={(e) => setSelectedVariant(e.target.value || null)}
-              className="flex-1 rounded-md border border-[var(--border)] bg-[var(--card-bg)] px-2 py-1.5 text-xs outline-none focus:border-[var(--accent)]"
+              className="w-full rounded-md border border-[var(--border)] bg-[var(--card-bg)] px-2 py-1.5 text-xs outline-none focus:border-[var(--accent)]"
               disabled={loading || product.isUnavailable}
             >
               <option value="">Seleccionar opción</option>
@@ -337,7 +338,7 @@ export function ProductCard({
             size={variant === "compact" ? "sm" : "md"}
             loading={loading}
             disabled={isBlocked}
-            fullWidth={!hasVariants && !product.sellByWeight}
+            fullWidth={!product.sellByWeight}
             onClick={() => onAddToCart({ productId: product.id, variantId: selectedVariant || undefined, weightGrams: product.sellByWeight ? weight : undefined })}
           >
             {loading ? "..." : product.isUnavailable ? "Agotado" : "Agregar"}
