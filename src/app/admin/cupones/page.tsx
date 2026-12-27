@@ -5,78 +5,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { formatMoney } from "@/lib/format";
 
-type Store = { id: string; name: string; slug: string };
-type User = { id: string; name: string | null; email: string; role: string; createdAt: string };
-type StoreCoupon = {
-  id: string;
-  code: string;
-  discountType: "PERCENTAGE" | "FIXED";
-  discountValue: number;
-  minPurchaseCents: number | null;
-  maxUses: number | null;
-  usedCount: number;
-  maxUsesPerUser: number | null;
-  userRegisteredBefore: string | null;
-  storeCreatedBefore: string | null;
-  isActive: boolean;
-  startsAt: string | null;
-  expiresAt: string | null;
-  createdAt: string;
-  stores: { store: Store }[];
-  users: { user: User }[];
-};
-type MembershipCoupon = {
-  id: string;
-  code: string;
-  plan?: string;
-  description: string | null;
-  discountType: "PERCENTAGE" | "FIXED";
-  discountValue: number;
-  maxUses: number | null;
-  maxUsesPerStore: number | null;
-  usedCount: number;
-  userRegisteredBefore: string | null;
-  storeCreatedBefore: string | null;
-  isActive: boolean;
-  startsAt: string | null;
-  expiresAt: string | null;
-  createdAt: string;
-  users: { user: User }[];
-};
-
-const MEMBERSHIP_PRICE = 83000;
-const SOLO_DELIVERY_PRICE = 29900;
-
-const emptyStoreForm = {
-  storeIds: [] as string[],
-  userIds: [] as string[],
-  code: "",
-  discountType: "PERCENTAGE" as "PERCENTAGE" | "FIXED",
-  discountValue: 0,
-  minPurchaseCents: "",
-  maxUses: "",
-  maxUsesPerUser: "",
-  userRegisteredBefore: "",
-  storeCreatedBefore: "",
-  startsAt: "",
-  expiresAt: "",
-};
-
-const emptyMemberForm = {
-  code: "",
-  plan: "MEMBER" as "SOLO_DELIVERY" | "MEMBER",
-  description: "",
-  discountType: "PERCENTAGE" as "PERCENTAGE" | "FIXED",
-  discountValue: 0,
-  maxUses: "",
-  maxUsesPerStore: "",
-  userIds: [] as string[],
-  userRegisteredBefore: "",
-  storeCreatedBefore: "",
-  startsAt: "",
-  expiresAt: "",
-};
-
+import { Store, User, StoreCoupon, MembershipCoupon, MEMBERSHIP_PRICE, SOLO_DELIVERY_PRICE, emptyStoreForm, emptyMemberForm } from "@/components/admin/cupones/cuponTypes";
 export default function AdminCuponesPage() {
   const router = useRouter();
   const [tab, setTab] = useState<"tienda" | "membresia">("tienda");

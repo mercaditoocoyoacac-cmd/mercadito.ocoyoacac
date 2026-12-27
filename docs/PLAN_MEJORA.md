@@ -51,9 +51,9 @@ Nota: `brace-expansion` se quitó de los overrides porque la versión 5 rompía 
 | Bug: respuesta de `POST /api/vendor/store` vacía | Hecho en código | El `select` no traía los campos que la respuesta devolvía; el `as any` lo ocultaba. Ahora coinciden |
 | `HelpTip` duplicado (3 copias) | Hecho en código | `src/components/ui/HelpTip.tsx` |
 | Un solo formulario de producto para admin y vendedor | Pendiente | Tres formularios: `admin/productos` (`ProductForm`), `vendor/productos/nuevo` y `vendor/productos/[id]`. Requiere unificar campos y guardado; probar en navegador |
-| Archivos de más de 700 líneas | Pendiente | `carrito/page.tsx` (1091), `NavBar.tsx` (1080), `InformesClient.tsx` (860), `vendor/productos/[id]` (741), `DeliverySupervisionClient.tsx` (738), `admin/cupones` (735), `admin/productos` (730). Dividir en subcomponentes y probar flujos interactivos |
+| Archivos de más de 700 líneas | Hecho en código | Ningún archivo de `src` pasa de 700 líneas. Cortes en `src/components/cart/` (carrito), `src/components/layout/` (NavBar), `src/components/admin/informes/`, `admin/cupones/`, `admin/delivery/`, `admin/productos/` y `vendor/productos/` (tipos y piezas internas) |
 
-Estado: lint 0 errores (144 advertencias); `tsc` sin errores; 44 pruebas unitarias en verde. Fase 2 abierta: faltan el formulario unificado y los archivos grandes.
+Estado: lint 0 errores (138 advertencias); `tsc` sin errores; 44 pruebas unitarias en verde. Pendiente para una tanda propia: el formulario unificado de producto (requiere probar guardado en navegador). Los cortes de archivos grandes no tienen pruebas interactivas; conviene revisar carrito, NavBar y formularios en producción.
 
 ## Fase 3 · Experiencia y operación
 - Nombres distintos para el código de la tienda y el del cliente.

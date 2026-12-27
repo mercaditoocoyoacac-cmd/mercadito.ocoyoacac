@@ -7,43 +7,7 @@ import { ProductoTutorial } from "@/components/ui/ProductoTutorial";
 import { HelpTip } from "@/components/ui/HelpTip";
 
 
-interface Variant {
-  id: string;
-  name: string;
-  priceCents: number;
-  sortOrder: number;
-}
-
-interface Product {
-  id: string;
-  name: string;
-  description: string | null;
-  priceCents: number;
-  currency: string;
-  imageUrl: string | null;
-  isActive: boolean;
-  sku: string | null;
-  stock: number;
-  sellByWeight: boolean;
-  minWeightGrams: number;
-  maxWeightGrams: number;
-  isService: boolean;
-  showPrice: boolean;
-  isPromotion: boolean;
-  promotionPriceCents: number | null;
-  discountPercentage: number | null;
-  promotionStartDate: string | null;
-  promotionEndDate: string | null;
-  variants: Variant[];
-}
-
-interface VariantEntry {
-  key: string;
-  id?: string;
-  name: string;
-  price: string;
-}
-
+import { Product, VariantEntry } from "@/components/vendor/productos/productoTypes";
 export default function EditarProductoPage() {
   const router = useRouter();
   const pathname = usePathname();
