@@ -8,10 +8,13 @@ export const dynamic = "force-dynamic";
 
 export default async function StorefrontPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ producto?: string }>;
 }) {
   const { slug } = await params;
+  const { producto } = await searchParams;
   const store = await prisma.store.findUnique({
     where: { slug },
     select: {
@@ -112,6 +115,7 @@ export default async function StorefrontPage({
 
   return (
     <StorefrontClient
+      openProductId={producto ?? null}
       store={JSON.parse(JSON.stringify(store))}
       products={JSON.parse(JSON.stringify(products))}
       storePromotions={JSON.parse(JSON.stringify(storePromotions))}

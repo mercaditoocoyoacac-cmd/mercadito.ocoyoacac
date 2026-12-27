@@ -7,6 +7,8 @@ import { getSession } from "@/server/session";
 import { Card, CardContent, EmptyState } from "@/components/ui/design-system";
 import { shimmerBlur } from "@/lib/images";
 import { parseRoles } from "@/lib/roles";
+import { getBannerEneroItems } from "@/server/bannerEnero";
+import { BannerCarousel } from "@/components/home/BannerCarousel";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -33,6 +35,8 @@ export default async function Home() {
     select: { id: true, name: true, slug: true, imageUrl: true, description: true, category: true },
     take: 6,
   });
+
+  const bannerItems = await getBannerEneroItems();
 
   const categoryLabels: Record<string, string> = {
     CANASTA_BASICA: "Canasta básica",
@@ -151,6 +155,10 @@ export default async function Home() {
           </CardContent>
         </Card>
       </section>
+
+      {bannerItems.length > 0 ? (
+        <BannerCarousel key={bannerItems.map((item) => item.id).join(",")} items={bannerItems} />
+      ) : null}
 
       {featuredStores.length > 0 ? (
         <section className="mx-auto max-w-6xl px-4 py-16 lg:py-20">

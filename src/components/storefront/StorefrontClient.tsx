@@ -88,6 +88,7 @@ export function StorefrontClient({
   rating = null,
   reviewCount = 0,
   scheduleLabel = null,
+  openProductId = null,
 }: {
   store: StoreData;
   products: ProductData[];
@@ -97,11 +98,14 @@ export function StorefrontClient({
   rating?: number | null;
   reviewCount?: number;
   scheduleLabel?: string | null;
+  openProductId?: string | null;
 }) {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const [cartCount, setCartCount] = useState(0);
-  const [quickViewProduct, setQuickViewProduct] = useState<ProductData | null>(null);
+  const [quickViewProduct, setQuickViewProduct] = useState<ProductData | null>(
+    () => (openProductId ? products.find((p) => p.id === openProductId) ?? null : null),
+  );
   const [activeCategory, setActiveCategory] = useState<string>("ALL");
 
   const isServicios = store.category === "SERVICIOS";
