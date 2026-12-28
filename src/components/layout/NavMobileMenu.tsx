@@ -184,6 +184,15 @@ export function NavMobileMenu(props: NavContext) {
                     Productos
                   </Link>
                   <Link
+                    href="/admin/combos"
+                    onClick={handleMobileNav}
+                    className={`rounded-lg px-4 py-3 text-sm font-medium ${
+                      pathname === "/admin/combos" ? "bg-[var(--accent-soft)] text-[var(--accent-strong)]" : "text-[color:var(--muted)]"
+                    }`}
+                  >
+                    Combos
+                  </Link>
+                  <Link
                     href="/admin/mercado-pago"
                     onClick={handleMobileNav}
                     className={`rounded-lg px-4 py-3 text-sm font-medium ${

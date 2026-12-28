@@ -86,7 +86,7 @@ export default async function PedidoDetallePage({
       arrivalConfirmedAt: true,
       rating: { select: { id: true } },
       store: { select: { name: true, slug: true, phone: true } },
-      items: { select: { id: true, name: true, priceCents: true, quantity: true, weightGrams: true, variantName: true } },
+      items: { select: { id: true, name: true, priceCents: true, quantity: true, weightGrams: true, variantName: true, comboSummary: true } },
     },
   });
 
@@ -284,6 +284,9 @@ export default async function PedidoDetallePage({
                     {item.name}
                     {item.variantName && (
                       <span className="ml-1 text-xs text-[color:var(--muted)]">({item.variantName})</span>
+                    )}
+                    {item.comboSummary && (
+                      <span className="block text-xs font-medium text-[var(--accent-strong)]">Incluye: {item.comboSummary}</span>
                     )}
                     {isWeight && (
                       <span className="ml-1 text-xs text-[color:var(--muted)]">({item.weightGrams}g)</span>

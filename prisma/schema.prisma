@@ -262,6 +262,7 @@ model Product {
 
   isService Boolean @default(false)
   showPrice Boolean @default(true)
+  isCombo   Boolean @default(false)
 
   soldCount           Int      @default(0)
   isPromotion         Boolean  @default(false)
@@ -277,12 +278,49 @@ model Product {
   cartItems  CartItem[]
   orderItems OrderItem[]
   promotionProducts PromotionProduct[]
+  combo      Combo?
+  comboOptions ComboOption[]
 
   @@index([storeId])
   @@index([isActive])
   @@index([storeId, isActive])
   @@index([sku])
   @@index([barcode])
+}
+
+model Combo {
+  id        String      @id @default(cuid())
+  productId String      @unique
+  product   Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  steps     ComboStep[]
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+}
+
+model ComboStep {
+  id        String        @id @default(cuid())
+  comboId   String
+  combo     Combo         @relation(fields: [comboId], references: [id], onDelete: Cascade)
+  title     String
+  required  Boolean       @default(true)
+  sortOrder Int           @default(0)
+  options   ComboOption[]
+
+  @@index([comboId])
+}
+
+model ComboOption {
+  id         String          @id @default(cuid())
+  stepId     String
+  step       ComboStep       @relation(fields: [stepId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variantId  String?
+  variant    ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  extraCents Int             @default(0)
+  sortOrder  Int             @default(0)
+
+  @@index([stepId])
 }
 
 model ProductVariant {
@@ -298,6 +336,7 @@ model ProductVariant {
 
   cartItems  CartItem[]
   orderItems OrderItem[]
+  comboOptions ComboOption[]
 
   @@index([productId])
 }
@@ -344,6 +383,8 @@ model CartItem {
   id        String   @id @default(cuid())
   quantity  Int      @default(1)
   weightGrams Int?
+  comboKey  String   @default("")
+  comboSelections Json?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -354,7 +395,7 @@ model CartItem {
   variantId String?
   variant   ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
 
-  @@unique([userId, productId, variantId, weightGrams])
+  @@unique([userId, productId, variantId, weightGrams, comboKey])
   @@index([userId])
 }
 
@@ -543,6 +584,8 @@ model OrderItem {
   quantity    Int
   weightGrams Int?
   variantName String?
+  comboSummary    String?
+  comboSelections Json?
 
   orderId   String
   order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)

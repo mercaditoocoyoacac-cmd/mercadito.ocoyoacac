@@ -53,7 +53,7 @@ export default async function TiendasPage({
       category: true,
       description: true,
       imageUrl: true,
-      _count: { select: { products: { where: { isActive: true } } } },
+      _count: { select: { products: { where: { isActive: true, isCombo: false } } } },
     },
   });
 

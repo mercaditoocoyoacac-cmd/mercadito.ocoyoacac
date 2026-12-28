@@ -16,6 +16,7 @@ interface OrderItem {
   priceCents: number;
   weightGrams: number | null;
   variantName: string | null;
+  comboSummary?: string | null;
 }
 
 interface EarningsData {
@@ -347,6 +348,7 @@ export default function DeliveryTracker({
                             <span>
                               {item.quantity}x {item.name}
                               {item.variantName && <span className="text-[color:var(--muted)]"> ({item.variantName})</span>}
+                              {item.comboSummary && <span className="block text-xs font-medium text-[var(--accent-strong)]">Incluye: {item.comboSummary}</span>}
                               {item.weightGrams && <span className="text-[color:var(--muted)]"> · {item.weightGrams}g</span>}
                             </span>
                             <span className="font-medium tabular-nums">{formatMoney(item.priceCents * item.quantity, order.currency)}</span>

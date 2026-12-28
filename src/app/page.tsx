@@ -28,7 +28,7 @@ export default async function Home() {
   if (role === "ADMIN" && !hasExtraRoles) redirect("/admin");
 
   const storeCount = await prisma.store.count({ where: { isActive: true, isPublished: true } });
-  const productCount = await prisma.product.count({ where: { isActive: true } });
+  const productCount = await prisma.product.count({ where: { isActive: true, isCombo: false } });
 
   const featuredStores = await prisma.store.findMany({
     where: { isActive: true, isPublished: true },

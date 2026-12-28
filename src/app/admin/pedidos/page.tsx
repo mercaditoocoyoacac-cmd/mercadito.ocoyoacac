@@ -26,6 +26,9 @@ export default async function AdminOrdersPage() {
       user: { select: { email: true, name: true } },
       store: { select: { name: true, slug: true } },
       deliveryUser: { select: { email: true } },
+      items: {
+        select: { id: true, name: true, quantity: true, weightGrams: true, variantName: true, comboSummary: true },
+      },
     },
     take: 100,
   });

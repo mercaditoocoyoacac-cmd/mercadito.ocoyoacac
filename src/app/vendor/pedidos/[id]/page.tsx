@@ -222,6 +222,7 @@ export default async function VendorPedidoPage({
                   <span>
                     {isWeight ? `${wg}g` : `${item.quantity}x`} {item.name}
                     {item.variantName && <span className="text-xs text-[color:var(--muted)]"> ({item.variantName})</span>}
+                    {item.comboSummary && <span className="block text-xs font-medium text-[var(--accent-strong)]">Incluye: {item.comboSummary}</span>}
                   </span>
                   <span className="font-medium">
                     {formatMoney(lineTotal, order.currency)}

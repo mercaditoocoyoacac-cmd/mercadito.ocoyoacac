@@ -25,7 +25,7 @@ export async function GET(req: Request) {
   }
 
   const products = await prisma.product.findMany({
-    where: { storeId: store.id },
+    where: { storeId: store.id, isCombo: false },
     orderBy: getOrderBy(sort, dir === "asc" ? "asc" : "desc"),
     select: {
       id: true,

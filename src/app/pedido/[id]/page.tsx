@@ -48,7 +48,7 @@ export default async function PedidoPage({
       arrivedAt: true,
       arrivalConfirmedAt: true,
       store: { select: { name: true, slug: true, phone: true } },
-      items: { select: { id: true, name: true, priceCents: true, quantity: true, weightGrams: true, variantName: true } },
+      items: { select: { id: true, name: true, priceCents: true, quantity: true, weightGrams: true, variantName: true, comboSummary: true } },
     },
   });
   if (!order) return notFound();
@@ -165,6 +165,9 @@ export default async function PedidoPage({
                         <div className="font-medium">{item.name}</div>
                         {item.variantName && (
                           <div className="text-xs text-[color:var(--muted)]">({item.variantName})</div>
+                        )}
+                        {item.comboSummary && (
+                          <div className="text-xs font-medium text-[var(--accent-strong)]">Incluye: {item.comboSummary}</div>
                         )}
                         {item.weightGrams && (
                           <div className="text-xs text-[color:var(--muted)]">({item.weightGrams}g)</div>

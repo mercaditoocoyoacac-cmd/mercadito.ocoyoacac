@@ -53,7 +53,7 @@ export default async function DeliveryDashboard() {
       paymentMethod: true,
       userId: true,
       items: {
-        select: { name: true, quantity: true, priceCents: true, weightGrams: true, variantName: true },
+        select: { name: true, quantity: true, priceCents: true, weightGrams: true, variantName: true, comboSummary: true },
       },
       store: { select: { name: true, phone: true, address: true } },
     },
@@ -104,7 +104,7 @@ export default async function DeliveryDashboard() {
       paymentMethod: true,
       userId: true,
       items: {
-        select: { name: true, quantity: true, priceCents: true, weightGrams: true, variantName: true },
+        select: { name: true, quantity: true, priceCents: true, weightGrams: true, variantName: true, comboSummary: true },
       },
       store: { select: { name: true, phone: true, address: true } },
     },

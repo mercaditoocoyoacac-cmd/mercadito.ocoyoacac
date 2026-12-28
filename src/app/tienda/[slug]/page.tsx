@@ -3,6 +3,7 @@ import { prisma } from "@/server/prisma";
 import { isStoreOpen, getTodayScheduleLabel } from "@/lib/schedule";
 import { isStorePremium } from "@/lib/membership";
 import { StorefrontClient } from "@/components/storefront/StorefrontClient";
+import { loadStoreCombos, toStorefrontCombo } from "@/server/combos";
 
 export const dynamic = "force-dynamic";
 
@@ -47,7 +48,7 @@ export default async function StorefrontPage({
       _count: { _all: true },
     }),
     prisma.product.findMany({
-      where: { storeId: store.id, isActive: true },
+      where: { storeId: store.id, isActive: true, isCombo: false },
       orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
       select: {
         id: true,
@@ -113,9 +114,12 @@ export default async function StorefrontPage({
     orderBy: { createdAt: "desc" },
   }) : [];
 
+  const combos = (await loadStoreCombos(store.id, { activeOnly: true })).map(toStorefrontCombo);
+
   return (
     <StorefrontClient
       openProductId={producto ?? null}
+      combos={JSON.parse(JSON.stringify(combos))}
       store={JSON.parse(JSON.stringify(store))}
       products={JSON.parse(JSON.stringify(products))}
       storePromotions={JSON.parse(JSON.stringify(storePromotions))}

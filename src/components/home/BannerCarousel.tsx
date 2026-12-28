@@ -54,7 +54,7 @@ export function BannerCarousel({
         setOrder(shuffleBannerItems(items));
         return;
       }
-      slides[current + 1].scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
+      list.scrollTo({ left: slides[current + 1].offsetLeft, behavior: "smooth" });
     }, ADVANCE_MS);
     return () => window.clearInterval(timer);
   }, [canAutoplay, items]);

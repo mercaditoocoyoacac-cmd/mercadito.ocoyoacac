@@ -227,6 +227,18 @@ export function NavDesktopLinks(props: NavContext) {
                         </div>
                       </button>
                       <button
+                        onClick={() => navigateTo("/admin/combos")}
+                        className="flex items-center gap-3 w-full px-4 py-3 text-sm text-left hover:bg-[var(--surface)]"
+                      >
+                        <svg aria-hidden="true" className="h-5 w-5 text-[color:var(--muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h10M4 18h16" />
+                        </svg>
+                        <div>
+                          <div className="font-medium">Combos</div>
+                          <div className="text-xs text-[color:var(--muted)]">Armar combos por tienda</div>
+                        </div>
+                      </button>
+                      <button
                         onClick={() => navigateTo("/admin/mercado-pago")}
                         className="flex items-center gap-3 w-full px-4 py-3 text-sm text-left hover:bg-[var(--surface)]"
                       >

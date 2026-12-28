@@ -29,6 +29,7 @@ interface OrderData {
   user: { email: string; name: string | null };
   store: { name: string; slug: string };
   deliveryUser: { email: string } | null;
+  items: Array<{ id: string; name: string; quantity: number; weightGrams: number | null; variantName: string | null; comboSummary: string | null }>;
 }
 
 interface DeliverySettingsData {
@@ -349,6 +350,20 @@ export function AdminOrdersClient({ orders, deliverySettings: initialSettings }:
                       <div className="text-xs text-[color:var(--muted)]">
                         Cliente: {order.user.name || order.user.email}
                       </div>
+                      {order.items.length > 0 && (
+                        <ul className="mt-2 space-y-0.5 text-xs">
+                          {order.items.map((item) => (
+                            <li key={item.id}>
+                              {item.quantity}x {item.name}
+                              {item.variantName ? ` (${item.variantName})` : ""}
+                              {item.weightGrams ? ` (${item.weightGrams}g)` : ""}
+                              {item.comboSummary ? (
+                                <span className="block font-medium text-[var(--accent-strong)]">Incluye: {item.comboSummary}</span>
+                              ) : null}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                       {order.deliveryUser && (
                         <div className="text-xs text-[color:var(--muted)]">
                           Repartidor: {order.deliveryUser.email}

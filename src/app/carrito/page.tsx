@@ -66,7 +66,7 @@ export default function CarritoPage() {
   const [modifyWarning, setModifyWarning] = useState("");
   const [activeOrder, setActiveOrder] = useState<{ id: string; storeName: string } | null>(null);
 
-  const getEffectivePrice = useCallback((item: CartItem): number => {
+  const getBaseUnitPrice = useCallback((item: CartItem): number => {
     const basePrice = item.variant?.priceCents ?? item.product.priceCents;
     for (const promo of storePromotions) {
       const pp = promo.products.find((p) => p.product.id === item.product.id);
@@ -84,6 +84,11 @@ export default function CarritoPage() {
     }
     return basePrice;
   }, [storePromotions, appliedCoupon]);
+
+  const getEffectivePrice = useCallback(
+    (item: CartItem): number => getBaseUnitPrice(item) + item.comboExtraCents,
+    [getBaseUnitPrice],
+  );
 
   const subtotal = useMemo(
     () =>
@@ -264,24 +269,24 @@ export default function CarritoPage() {
   const updateQuantity = async (item: CartItem, delta: number) => {
     const next = Math.max(0, Math.min(99, item.quantity + delta));
     if (next === item.quantity) return;
-    const key = `${item.product.id}-${item.variantId || ""}`;
+    const key = `${item.product.id}-${item.variantId || ""}-${item.weightGrams || ""}-${item.comboKey}`;
     setUpdatingQty((prev) => ({ ...prev, [key]: true }));
     await fetch("/api/cart/items", {
       method: "PUT",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ productId: item.product.id, quantity: next, variantId: item.variantId || undefined }),
+      body: JSON.stringify({ productId: item.product.id, quantity: next, variantId: item.variantId || undefined, weightGrams: item.weightGrams || undefined, comboKey: item.comboKey }),
     });
     await refresh();
     setUpdatingQty((prev) => ({ ...prev, [key]: false }));
   };
 
   const removeItem = async (item: CartItem) => {
-    const key = `${item.product.id}-${item.variantId || ""}`;
+    const key = `${item.product.id}-${item.variantId || ""}-${item.weightGrams || ""}-${item.comboKey}`;
     setUpdatingQty((prev) => ({ ...prev, [key]: true }));
     await fetch("/api/cart/items", {
       method: "DELETE",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ productId: item.product.id, variantId: item.variantId || undefined }),
+      body: JSON.stringify({ productId: item.product.id, variantId: item.variantId || undefined, weightGrams: item.weightGrams || undefined, comboKey: item.comboKey }),
     });
     await refresh();
   };
@@ -410,7 +415,7 @@ export default function CarritoPage() {
       await fetch("/api/cart/items", {
         method: "DELETE",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ productId: item.product.id, variantId: item.variantId || undefined }),
+        body: JSON.stringify({ productId: item.product.id, variantId: item.variantId || undefined, weightGrams: item.weightGrams || undefined, comboKey: item.comboKey }),
       });
     }
     await refresh();

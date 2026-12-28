@@ -17,6 +17,7 @@ async function loadBannerEneroItems(): Promise<BannerItem[]> {
       where: {
         isActive: true,
         isService: false,
+        isCombo: false,
         isUnavailable: false,
         showPrice: true,
         imageUrl: { not: null },

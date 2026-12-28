@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { ComboBuilderModal, type StorefrontCombo } from "@/components/storefront/ComboBuilderModal";
+import { ComboSection } from "@/components/storefront/ComboSection";
 
 import {
   Badge,
@@ -89,6 +91,7 @@ export function StorefrontClient({
   reviewCount = 0,
   scheduleLabel = null,
   openProductId = null,
+  combos = [],
 }: {
   store: StoreData;
   products: ProductData[];
@@ -99,6 +102,7 @@ export function StorefrontClient({
   reviewCount?: number;
   scheduleLabel?: string | null;
   openProductId?: string | null;
+  combos?: StorefrontCombo[];
 }) {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
@@ -107,6 +111,7 @@ export function StorefrontClient({
     () => (openProductId ? products.find((p) => p.id === openProductId) ?? null : null),
   );
   const [activeCategory, setActiveCategory] = useState<string>("ALL");
+  const [activeCombo, setActiveCombo] = useState<StorefrontCombo | null>(null);
 
   const isServicios = store.category === "SERVICIOS";
 
@@ -198,6 +203,25 @@ export function StorefrontClient({
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
   }, []);
+
+  const addComboToCart = async (combo: StorefrontCombo, optionIds: string[]): Promise<string | null> => {
+    const res = await fetch("/api/cart/items", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ productId: combo.id, quantity: 1, comboOptionIds: optionIds }),
+    });
+    const result = await res.json().catch(() => null);
+    if (res.status === 401) {
+      router.push(`/login?callbackUrl=${encodeURIComponent(window.location.href)}`);
+      return null;
+    }
+    if (!res.ok || !result?.ok) {
+      return result?.error ?? "No se pudo agregar el combo.";
+    }
+    fetchCartCount();
+    setActiveCombo(null);
+    return null;
+  };
 
   const handleAddToCart = async (data: { productId: string; variantId?: string; weightGrams?: number }) => {
     const res = await fetch("/api/cart/items", {
@@ -356,6 +380,10 @@ export function StorefrontClient({
           </section>
         ) : null}
 
+        {combos.length > 0 && !hasFilters && !isServicios ? (
+          <ComboSection combos={combos} onOpen={setActiveCombo} />
+        ) : null}
+
         <section aria-labelledby="tienda-productos" className="mt-8">
           <div className="mb-4 flex items-center justify-between gap-4">
             <h2 id="tienda-productos" className="text-base font-semibold">
@@ -437,6 +465,15 @@ export function StorefrontClient({
               {cartCount > 99 ? "99+" : cartCount}
             </span>
           </button>
+        ) : null}
+
+        {activeCombo ? (
+          <ComboBuilderModal
+            key={activeCombo.id}
+            combo={activeCombo}
+            onClose={() => setActiveCombo(null)}
+            onConfirm={(optionIds) => addComboToCart(activeCombo, optionIds)}
+          />
         ) : null}
 
         {quickViewProduct ? (

@@ -16,6 +16,7 @@ import { publicUrl } from "@/lib/appUrl";
 import { isStorePremium } from "@/lib/membership";
 import { appendStatusTimestamp } from "@/lib/statusTimestamps";
 import { computeCouponDiscountCents, effectiveUnitPriceCents, lineSubtotalCents } from "@/lib/pricing";
+import { comboExtraCents, comboSummary, parseComboSelections } from "@/lib/combos";
 
 function generateDeliveryCode(): string {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -81,6 +82,7 @@ export async function POST(req: Request) {
   const items = await prisma.cartItem.findMany({
     where: { userId: auth.userId },
     select: {
+      comboSelections: true,
       quantity: true,
       weightGrams: true,
       variantId: true,
@@ -268,7 +270,7 @@ export async function POST(req: Request) {
         now: pricingNow,
       });
       return sum + lineSubtotalCents({
-        unitPriceCents: unitPrice,
+        unitPriceCents: unitPrice + comboExtraCents(parseComboSelections(cartItem.comboSelections)),
         quantity: cartItem.quantity,
         sellByWeight: cartItem.product.sellByWeight,
         weightGrams: cartItem.weightGrams,
@@ -445,14 +447,17 @@ export async function POST(req: Request) {
             hasCouponCode: Boolean(parsed.data.couponCode),
             now: pricingNow,
           });
+          const selections = parseComboSelections(cartItem.comboSelections);
           return {
             productId: cartItem.product.id,
             name: cartItem.product.name,
-            priceCents: effectivePrice,
+            priceCents: effectivePrice + comboExtraCents(selections),
             quantity: cartItem.quantity,
             weightGrams: cartItem.weightGrams || null,
             variantName: cartItem.variant?.name || null,
             variantId: cartItem.variantId,
+            comboSummary: selections.length > 0 ? comboSummary(selections) : null,
+            comboSelections: selections.length > 0 ? selections : undefined,
           };
         }),
       },

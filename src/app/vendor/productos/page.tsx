@@ -53,7 +53,7 @@ export default async function VendorProductosPage({
   }
 
   const products = await prisma.product.findMany({
-    where: { storeId: store.id },
+    where: { storeId: store.id, isCombo: false },
     orderBy: getOrderBy(sortParam, dirParam === "asc" ? "asc" : "desc"),
     select: {
       id: true,

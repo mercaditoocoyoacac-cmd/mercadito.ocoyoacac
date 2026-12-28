@@ -21,7 +21,7 @@ export function CartItemsSection(props: CartViewProps) {
                 const lineTotal = item.product.sellByWeight && item.weightGrams
                   ? Math.round((item.weightGrams / 1000) * effectivePrice) * item.quantity
                   : item.quantity * effectivePrice;
-                const cartKey = `${item.product.id}-${item.variantId || ""}`;
+                const cartKey = `${item.product.id}-${item.variantId || ""}-${item.weightGrams || ""}-${item.comboKey}`;
                 const isUpdating = updatingQty[cartKey];
 
                 return (
@@ -48,6 +48,7 @@ export function CartItemsSection(props: CartViewProps) {
                               <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[color:var(--muted)]">
                                 {item.variant && <Badge variant="neutral" size="sm">{item.variant.name}</Badge>}
                                 {item.weightGrams && <Badge variant="neutral" size="sm">{item.weightGrams}g</Badge>}
+                                {item.comboSummary && <span className="w-full">Incluye: {item.comboSummary}</span>}
                                 {item.product.sellByWeight ? (
                                   <span>{formatMoney(effectivePrice, item.product.currency)} / kg</span>
                                 ) : (

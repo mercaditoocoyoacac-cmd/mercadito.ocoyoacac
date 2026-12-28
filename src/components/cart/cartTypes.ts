@@ -4,6 +4,9 @@ export type CartItem = {
   quantity: number;
   weightGrams: number | null;
   variantId: string | null;
+  comboKey: string;
+  comboSummary: string | null;
+  comboExtraCents: number;
   variant: { id: string; name: string; priceCents: number } | null;
   product: {
     id: string;
@@ -13,6 +16,7 @@ export type CartItem = {
     imageUrl: string | null;
     sellByWeight: boolean;
     isUnavailable: boolean;
+    isCombo: boolean;
     isPromotion: boolean;
     promotionPriceCents: number | null;
     promotionEndDate: string | null;
