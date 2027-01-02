@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { ProductoTutorial } from "@/components/ui/ProductoTutorial";
 import { HelpTip } from "@/components/ui/HelpTip";
+import { buildVendorProductPayload, type VendorProductValues } from "@/lib/vendorProductPayload";
 
 
 import { Product, VariantEntry } from "@/components/vendor/productos/productoTypes";
@@ -138,15 +139,26 @@ export default function EditarProductoPage() {
     setVariants(variants.filter((v) => v.key !== key));
   }
 
-  function buildVariantsPayload() {
-    return variants
-      .filter((v) => v.name.trim())
-      .map((v, i) => ({
-        id: v.id,
-        name: v.name.trim(),
-        priceCents: Math.round(Number(v.price) * 100) || 0,
-        sortOrder: i,
-      }));
+  function currentValues(): VendorProductValues {
+    return {
+      name,
+      description,
+      price,
+      imageUrl,
+      sku,
+      stock,
+      sellByWeight,
+      minWeightGrams,
+      maxWeightGrams,
+      isService,
+      showPrice,
+      variants: variants.map((v) => ({ id: v.id, name: v.name, price: v.price })),
+      isPromotion,
+      promotionPrice,
+      discountPercentage,
+      promotionStartDate,
+      promotionEndDate,
+    };
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -164,25 +176,7 @@ export default function EditarProductoPage() {
     const res = await fetch(`/api/vendor/products/${productId}`, {
       method: "PUT",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        name,
-        description: description.trim() || undefined,
-        priceCents: Math.round(priceNumber * 100),
-        imageUrl: imageUrl || null,
-        sku: sku.trim() || null,
-        stock: stock.trim() === "" ? -1 : parseInt(stock) || 0,
-        sellByWeight,
-        minWeightGrams: sellByWeight ? parseInt(minWeightGrams) || 100 : undefined,
-        maxWeightGrams: sellByWeight ? parseInt(maxWeightGrams) || 5000 : undefined,
-        isService,
-        showPrice: isService ? showPrice : true,
-        variants: buildVariantsPayload(),
-        isPromotion,
-        promotionPriceCents: isPromotion && promotionPrice ? Math.round(Number(promotionPrice) * 100) : null,
-        discountPercentage: isPromotion && discountPercentage ? parseInt(discountPercentage) : null,
-        promotionStartDate: isPromotion && promotionStartDate ? new Date(promotionStartDate).toISOString() : null,
-        promotionEndDate: isPromotion && promotionEndDate ? new Date(promotionEndDate).toISOString() : null,
-      }),
+      body: JSON.stringify(buildVendorProductPayload(currentValues(), "edit")),
     });
 
     const data = (await res.json()) as
@@ -231,23 +225,7 @@ export default function EditarProductoPage() {
     const res = await fetch("/api/vendor/products", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        name: name + " (copia)",
-        description: description.trim() || undefined,
-        priceCents: Math.round(priceNumber * 100),
-        imageUrl: imageUrl || undefined,
-        sku: sku.trim() ? sku.trim() + "-COPIA" : undefined,
-        stock: stock.trim() === "" ? -1 : parseInt(stock) || 0,
-        sellByWeight,
-        minWeightGrams: sellByWeight ? parseInt(minWeightGrams) || 100 : undefined,
-        maxWeightGrams: sellByWeight ? parseInt(maxWeightGrams) || 5000 : undefined,
-        isService,
-        showPrice: isService ? showPrice : true,
-        variants: buildVariantsPayload(),
-        isPromotion,
-        promotionPriceCents: isPromotion && promotionPrice ? Math.round(Number(promotionPrice) * 100) : undefined,
-        discountPercentage: isPromotion && discountPercentage ? parseInt(discountPercentage) : undefined,
-      }),
+      body: JSON.stringify(buildVendorProductPayload(currentValues(), "duplicate")),
     });
 
     const data = (await res.json().catch(() => null)) as

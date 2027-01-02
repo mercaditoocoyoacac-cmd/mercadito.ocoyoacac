@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { FieldError } from "@/components/ui/FieldError";
 import { ProductoTutorial } from "@/components/ui/ProductoTutorial";
+import { buildVendorProductPayload } from "@/lib/vendorProductPayload";
 import { HelpTip } from "@/components/ui/HelpTip";
 
 
@@ -119,36 +120,33 @@ export default function NuevoProductoPage() {
             return;
           }
 
-          const variantsPayload = variants
-            .filter((v) => v.name.trim())
-            .map((v, i) => ({
-              name: v.name.trim(),
-              priceCents: Math.round(Number(v.price) * 100) || 0,
-              sortOrder: i,
-            }));
-
           const res = await fetch("/api/vendor/products", {
             method: "POST",
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({
-              name,
-              description: description.trim() || undefined,
-              priceCents: Math.round(priceNumber * 100),
-              imageUrl: imageUrl || undefined,
-              sku: sku.trim() || undefined,
-              stock: stock.trim() === "" ? -1 : parseInt(stock) || 0,
-              sellByWeight,
-              isService,
-              showPrice: isService ? showPrice : true,
-              minWeightGrams: sellByWeight ? parseInt(minWeightGrams) || 100 : undefined,
-              maxWeightGrams: sellByWeight ? parseInt(maxWeightGrams) || 5000 : undefined,
-              variants: variantsPayload.length > 0 ? variantsPayload : undefined,
-              isPromotion,
-              promotionPriceCents: isPromotion && promotionPrice ? Math.round(Number(promotionPrice) * 100) : undefined,
-              discountPercentage: isPromotion && discountPercentage ? parseInt(discountPercentage) : undefined,
-              promotionStartDate: isPromotion && promotionStartDate ? new Date(promotionStartDate).toISOString() : undefined,
-              promotionEndDate: isPromotion && promotionEndDate ? new Date(promotionEndDate).toISOString() : undefined,
-            }),
+            body: JSON.stringify(
+              buildVendorProductPayload(
+                {
+                  name,
+                  description,
+                  price,
+                  imageUrl,
+                  sku,
+                  stock,
+                  sellByWeight,
+                  minWeightGrams,
+                  maxWeightGrams,
+                  isService,
+                  showPrice,
+                  variants: variants.map((v) => ({ name: v.name, price: v.price })),
+                  isPromotion,
+                  promotionPrice,
+                  discountPercentage,
+                  promotionStartDate,
+                  promotionEndDate,
+                },
+                "create",
+              ),
+            ),
           });
           const data = (await res.json().catch(() => null)) as
             | { ok: true; product: { id: string } }
