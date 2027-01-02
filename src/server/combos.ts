@@ -1,13 +1,16 @@
 import { z } from "zod";
 import { prisma } from "@/server/prisma";
+import type { CurrentComboOption } from "@/lib/combos";
 
 const optionInputSchema = z.object({
+  id: z.string().min(1).optional(),
   productId: z.string().min(1),
   variantId: z.string().min(1).nullable().optional(),
   extraCents: z.number().int().min(0).max(1000000).default(0),
 });
 
 const stepInputSchema = z.object({
+  id: z.string().min(1).optional(),
   title: z.string().trim().min(3).max(120),
   required: z.boolean(),
   options: z.array(optionInputSchema).min(1).max(40),
@@ -77,18 +80,6 @@ export async function saveCombo(productId: string | null, input: ComboInput) {
     stock: -1,
   };
 
-  const stepsData = input.steps.map((step, stepIndex) => ({
-    title: step.title,
-    required: step.required,
-    sortOrder: stepIndex,
-    options: step.options.map((option, optionIndex) => ({
-      productId: option.productId,
-      variantId: option.variantId || null,
-      extraCents: option.extraCents,
-      sortOrder: optionIndex,
-    })),
-  }));
-
   return prisma.$transaction(async (tx) => {
     let id = productId;
     if (id) {
@@ -100,17 +91,51 @@ export async function saveCombo(productId: string | null, input: ComboInput) {
     }
 
     const combo = await tx.combo.findUniqueOrThrow({ where: { productId: id }, select: { id: true } });
-    await tx.comboStep.deleteMany({ where: { comboId: combo.id } });
-    for (const step of stepsData) {
-      await tx.comboStep.create({
-        data: {
-          comboId: combo.id,
-          title: step.title,
-          required: step.required,
-          sortOrder: step.sortOrder,
-          options: { create: step.options },
-        },
-      });
+    const existingSteps = await tx.comboStep.findMany({
+      where: { comboId: combo.id },
+      select: { id: true, options: { select: { id: true, stepId: true } } },
+    });
+    const keptStepIds = new Set(input.steps.map((s) => s.id).filter(Boolean));
+    const removedSteps = existingSteps.filter((s) => !keptStepIds.has(s.id)).map((s) => s.id);
+    if (removedSteps.length > 0) {
+      await tx.comboStep.deleteMany({ where: { id: { in: removedSteps } } });
+    }
+
+    for (const [stepIndex, step] of input.steps.entries()) {
+      const previous = existingSteps.find((s) => s.id === step.id);
+      const stepFields = { title: step.title, required: step.required, sortOrder: stepIndex };
+      let stepId: string;
+      if (previous) {
+        stepId = previous.id;
+        await tx.comboStep.update({ where: { id: stepId }, data: stepFields });
+      } else {
+        const created = await tx.comboStep.create({
+          data: { ...stepFields, comboId: combo.id },
+          select: { id: true },
+        });
+        stepId = created.id;
+      }
+
+      const previousOptionIds = previous?.options.map((o) => o.id) ?? [];
+      const keptOptionIds = new Set(step.options.map((o) => o.id).filter(Boolean));
+      const removedOptions = previousOptionIds.filter((oid) => !keptOptionIds.has(oid));
+      if (removedOptions.length > 0) {
+        await tx.comboOption.deleteMany({ where: { id: { in: removedOptions } } });
+      }
+
+      for (const [optionIndex, option] of step.options.entries()) {
+        const optionFields = {
+          productId: option.productId,
+          variantId: option.variantId || null,
+          extraCents: option.extraCents,
+          sortOrder: optionIndex,
+        };
+        if (option.id && previousOptionIds.includes(option.id)) {
+          await tx.comboOption.update({ where: { id: option.id }, data: optionFields });
+        } else {
+          await tx.comboOption.create({ data: { ...optionFields, stepId } });
+        }
+      }
     }
     return id;
   });
@@ -218,6 +243,41 @@ export function comboOptionAvailable(option: ComboOptionRow): boolean {
 
 export function comboOptionLabel(option: ComboOptionRow): string {
   return option.variant ? `${option.product.name} (${option.variant.name})` : option.product.name;
+}
+
+export async function loadCurrentComboOptions(optionIds: string[]): Promise<Map<string, CurrentComboOption>> {
+  const map = new Map<string, CurrentComboOption>();
+  if (optionIds.length === 0) return map;
+  const rows = (await prisma.comboOption.findMany({
+    where: { id: { in: optionIds } },
+    select: {
+      id: true,
+      extraCents: true,
+      productId: true,
+      variantId: true,
+      product: {
+        select: {
+          id: true,
+          name: true,
+          isActive: true,
+          isUnavailable: true,
+          isService: true,
+          sellByWeight: true,
+          stock: true,
+          imageUrl: true,
+        },
+      },
+      variant: { select: { id: true, name: true, isActive: true } },
+    },
+  })) as ComboOptionRow[];
+  for (const row of rows) {
+    map.set(row.id, {
+      label: comboOptionLabel(row),
+      extraCents: row.extraCents,
+      available: comboOptionAvailable(row),
+    });
+  }
+  return map;
 }
 
 export async function loadStoreCombos(storeId: string, options: { activeOnly: boolean }): Promise<ComboProductRow[]> {

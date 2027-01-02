@@ -49,6 +49,7 @@ export function CartItemsSection(props: CartViewProps) {
                                 {item.variant && <Badge variant="neutral" size="sm">{item.variant.name}</Badge>}
                                 {item.weightGrams && <Badge variant="neutral" size="sm">{item.weightGrams}g</Badge>}
                                 {item.comboSummary && <span className="w-full">Incluye: {item.comboSummary}</span>}
+                                {item.comboError && <span role="alert" className="w-full font-medium text-red-700">{item.comboError}</span>}
                                 {item.product.sellByWeight ? (
                                   <span>{formatMoney(effectivePrice, item.product.currency)} / kg</span>
                                 ) : (

@@ -4,6 +4,7 @@ import {
   comboKeyFor,
   comboSummary,
   parseComboSelections,
+  repriceComboSelections,
   validateComboSelection,
   type ComboStepDef,
 } from "@/lib/combos";
@@ -61,6 +62,34 @@ describe("validación de selecciones de combo", () => {
 
   it("rechaza opciones repetidas", () => {
     expect(validateComboSelection(steps, ["o-chessy", "o-chessy"]).ok).toBe(false);
+  });
+});
+
+describe("recálculo con precios vigentes", () => {
+  const saved = [
+    { stepId: "s1", stepTitle: "Banderilla", optionId: "o-flaming", label: "Banderilla Flaming", extraCents: 500 },
+  ];
+
+  it("usa el extra actual del admin, no el guardado en el carrito", () => {
+    const current = new Map([["o-flaming", { label: "Banderilla Flaming", extraCents: 1200, available: true }]]);
+    const result = repriceComboSelections(saved, current);
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.selections[0].extraCents).toBe(1200);
+  });
+
+  it("actualiza la etiqueta si el producto cambió de nombre", () => {
+    const current = new Map([["o-flaming", { label: "Banderilla Flaming XL", extraCents: 500, available: true }]]);
+    const result = repriceComboSelections(saved, current);
+    if (result.ok) expect(result.selections[0].label).toBe("Banderilla Flaming XL");
+  });
+
+  it("bloquea si la opción ya no existe", () => {
+    expect(repriceComboSelections(saved, new Map()).ok).toBe(false);
+  });
+
+  it("bloquea si la opción ya no está disponible", () => {
+    const current = new Map([["o-flaming", { label: "Banderilla Flaming", extraCents: 500, available: false }]]);
+    expect(repriceComboSelections(saved, current).ok).toBe(false);
   });
 });
 

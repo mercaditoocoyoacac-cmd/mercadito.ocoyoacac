@@ -70,9 +70,10 @@ export default function AdminCombosPage() {
         imageUrl: combo.imageUrl,
         isActive: !combo.isActive,
         steps: combo.steps.map((step) => ({
+          id: step.id,
           title: step.title,
           required: step.required,
-          options: step.options.map((o) => ({ productId: o.productId, variantId: o.variantId, extraCents: o.extraCents })),
+          options: step.options.map((o) => ({ id: o.id, productId: o.productId, variantId: o.variantId, extraCents: o.extraCents })),
         })),
       }),
     });

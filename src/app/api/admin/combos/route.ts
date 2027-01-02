@@ -32,9 +32,11 @@ export async function GET(req: Request) {
     imageUrl: row.imageUrl,
     isActive: row.isActive,
     steps: (row.combo?.steps ?? []).map((step) => ({
+      id: step.id,
       title: step.title,
       required: step.required,
       options: step.options.map((option) => ({
+        id: option.id,
         productId: option.productId,
         variantId: option.variantId,
         extraCents: option.extraCents,

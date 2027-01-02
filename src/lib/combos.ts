@@ -77,6 +77,34 @@ export function comboSummary(selections: ComboSelection[]): string {
   return selections.map((selection) => selection.label).join(", ");
 }
 
+export type CurrentComboOption = {
+  label: string;
+  extraCents: number;
+  available: boolean;
+};
+
+export type RepriceResult =
+  | { ok: true; selections: ComboSelection[] }
+  | { ok: false; error: string };
+
+export function repriceComboSelections(
+  saved: ComboSelection[],
+  current: Map<string, CurrentComboOption>,
+): RepriceResult {
+  const selections: ComboSelection[] = [];
+  for (const selection of saved) {
+    const option = current.get(selection.optionId);
+    if (!option) {
+      return { ok: false, error: `La opción "${selection.label}" del combo ya no existe. Quítalo del carrito y vuelve a armarlo.` };
+    }
+    if (!option.available) {
+      return { ok: false, error: `La opción "${option.label}" del combo ya no está disponible. Quítalo del carrito y vuelve a armarlo.` };
+    }
+    selections.push({ ...selection, label: option.label, extraCents: option.extraCents });
+  }
+  return { ok: true, selections };
+}
+
 export function parseComboSelections(value: unknown): ComboSelection[] {
   if (!Array.isArray(value)) return [];
   return value.filter(

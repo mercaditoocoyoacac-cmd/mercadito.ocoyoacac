@@ -9,9 +9,11 @@ import {
   comboKeyFor,
   comboSummary,
   parseComboSelections,
+  repriceComboSelections,
   validateComboSelection,
   type ComboStepDef,
 } from "@/lib/combos";
+import { loadCurrentComboOptions } from "@/server/combos";
 
 const AddSchema = z.object({
   productId: z.string().min(1),
@@ -90,11 +92,19 @@ export async function GET() {
 
   const hasTransferencia = items.some((item) => item.product.store.acceptsTransferencia);
 
-  const result = items.map((item) => {
-    const selections = parseComboSelections(item.comboSelections);
+  const savedByItem = items.map((item) => parseComboSelections(item.comboSelections));
+  const currentOptions = await loadCurrentComboOptions(
+    savedByItem.flatMap((selections) => selections.map((s) => s.optionId)),
+  );
+
+  const result = items.map((item, index) => {
+    const saved = savedByItem[index];
+    const repriced = saved.length > 0 ? repriceComboSelections(saved, currentOptions) : null;
+    const selections = repriced && repriced.ok ? repriced.selections : saved;
     return {
       ...item,
       comboSelections: selections,
+      comboError: repriced && !repriced.ok ? repriced.error : null,
       comboExtraCents: comboExtraCents(selections),
       comboSummary: selections.length > 0 ? comboSummary(selections) : null,
       product: {

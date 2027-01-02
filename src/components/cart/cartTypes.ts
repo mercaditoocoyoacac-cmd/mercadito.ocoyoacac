@@ -6,6 +6,7 @@ export type CartItem = {
   variantId: string | null;
   comboKey: string;
   comboSummary: string | null;
+  comboError: string | null;
   comboExtraCents: number;
   variant: { id: string; name: string; priceCents: number } | null;
   product: {

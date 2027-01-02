@@ -10,6 +10,7 @@ export type ComboAdminProduct = {
 };
 
 export type ComboAdminOption = {
+  id?: string;
   productId: string;
   variantId: string | null;
   extraCents: number;
@@ -17,6 +18,7 @@ export type ComboAdminOption = {
 };
 
 export type ComboAdminStep = {
+  id?: string;
   title: string;
   required: boolean;
   options: ComboAdminOption[];
@@ -32,8 +34,8 @@ export type ComboAdminRecord = {
   steps: ComboAdminStep[];
 };
 
-type DraftOption = { key: string; productId: string; variantId: string; extraPesos: string };
-type DraftStep = { key: string; title: string; required: boolean; options: DraftOption[] };
+type DraftOption = { key: string; id?: string; productId: string; variantId: string; extraPesos: string };
+type DraftStep = { key: string; id?: string; title: string; required: boolean; options: DraftOption[] };
 
 type Draft = {
   name: string;
@@ -82,10 +84,12 @@ export function draftFromRecord(combo: ComboAdminRecord | null): Draft {
     isActive: combo.isActive,
     steps: combo.steps.map((step) => ({
       key: nextKey(),
+      id: step.id,
       title: step.title,
       required: step.required,
       options: step.options.map((option) => ({
         key: nextKey(),
+        id: option.id,
         productId: option.productId,
         variantId: option.variantId ?? "",
         extraPesos: centsToPesos(option.extraCents),
@@ -104,12 +108,14 @@ function toPayload(draft: Draft, storeId: string, products: ComboAdminProduct[])
     imageUrl: draft.imageUrl,
     isActive: draft.isActive,
     steps: draft.steps.map((step) => ({
+      id: step.id,
       title: step.title.trim(),
       required: step.required,
       options: step.options.map((option) => {
         const product = products.find((p) => p.id === option.productId);
         const hasVariants = Boolean(product && product.variants.length > 0);
         return {
+          id: option.id,
           productId: option.productId,
           variantId: hasVariants ? option.variantId || null : null,
           extraCents: Math.round(Math.max(0, Number(option.extraPesos) || 0) * 100),

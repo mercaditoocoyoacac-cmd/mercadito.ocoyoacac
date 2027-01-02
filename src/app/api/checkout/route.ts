@@ -16,7 +16,8 @@ import { publicUrl } from "@/lib/appUrl";
 import { isStorePremium } from "@/lib/membership";
 import { appendStatusTimestamp } from "@/lib/statusTimestamps";
 import { computeCouponDiscountCents, effectiveUnitPriceCents, lineSubtotalCents } from "@/lib/pricing";
-import { comboExtraCents, comboSummary, parseComboSelections } from "@/lib/combos";
+import { comboExtraCents, comboSummary, parseComboSelections, repriceComboSelections } from "@/lib/combos";
+import { loadCurrentComboOptions } from "@/server/combos";
 
 function generateDeliveryCode(): string {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -135,6 +136,23 @@ export async function POST(req: Request) {
       { ok: false, error: "Los servicios no se pueden pedir por carrito. Contacta al negocio para agendar." },
       { status: 400 },
     );
+  }
+
+  const savedComboByItem = items.map((cartItem: typeof items[number]) => parseComboSelections(cartItem.comboSelections));
+  const currentComboOptions = await loadCurrentComboOptions(
+    savedComboByItem.flatMap((selections: ReturnType<typeof parseComboSelections>) => selections.map((s) => s.optionId)),
+  );
+  const repricedComboByItem: ReturnType<typeof parseComboSelections>[] = [];
+  for (const saved of savedComboByItem) {
+    if (saved.length === 0) {
+      repricedComboByItem.push([]);
+      continue;
+    }
+    const result = repriceComboSelections(saved, currentComboOptions);
+    if (!result.ok) {
+      return NextResponse.json({ ok: false, error: result.error }, { status: 400 });
+    }
+    repricedComboByItem.push(result.selections);
   }
 
   const store = items[0]!.product.store;
@@ -261,7 +279,7 @@ export async function POST(req: Request) {
 
   const pricingNow = new Date();
   const subtotalCents = items.reduce(
-    (sum: number, cartItem: typeof items[number]) => {
+    (sum: number, cartItem: typeof items[number], index: number) => {
       const unitPrice = effectiveUnitPriceCents({
         basePriceCents: cartItem.variant?.priceCents ?? cartItem.product.priceCents,
         promo: promoMap.get(cartItem.product.id),
@@ -270,7 +288,7 @@ export async function POST(req: Request) {
         now: pricingNow,
       });
       return sum + lineSubtotalCents({
-        unitPriceCents: unitPrice + comboExtraCents(parseComboSelections(cartItem.comboSelections)),
+        unitPriceCents: unitPrice + comboExtraCents(repricedComboByItem[index]),
         quantity: cartItem.quantity,
         sellByWeight: cartItem.product.sellByWeight,
         weightGrams: cartItem.weightGrams,
@@ -439,7 +457,7 @@ export async function POST(req: Request) {
       deliveryCode,
       pickupCode,
       items: {
-        create: items.map((cartItem: typeof items[number]) => {
+        create: items.map((cartItem: typeof items[number], index: number) => {
           const effectivePrice = effectiveUnitPriceCents({
             basePriceCents: cartItem.variant?.priceCents ?? cartItem.product.priceCents,
             promo: promoMap.get(cartItem.product.id),
@@ -447,7 +465,7 @@ export async function POST(req: Request) {
             hasCouponCode: Boolean(parsed.data.couponCode),
             now: pricingNow,
           });
-          const selections = parseComboSelections(cartItem.comboSelections);
+          const selections = repricedComboByItem[index];
           return {
             productId: cartItem.product.id,
             name: cartItem.product.name,
