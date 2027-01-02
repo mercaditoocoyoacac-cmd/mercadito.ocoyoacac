@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePollWhenVisible } from "@/lib/usePollWhenVisible";
 
 interface ChatMessage {
   id: string;
@@ -20,7 +21,7 @@ export default function DeliveryChat({ orderId, currentUserId, currentUserRole }
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
 
   const fetchMessages = async () => {
@@ -36,12 +37,13 @@ export default function DeliveryChat({ orderId, currentUserId, currentUserRole }
   useEffect(() => {
     if (!expanded) return;
     fetchMessages();
-    const interval = setInterval(fetchMessages, 3000);
-    return () => clearInterval(interval);
   }, [orderId, expanded]);
 
+  usePollWhenVisible(fetchMessages, 10000, expanded);
+
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    const list = listRef.current;
+    if (list) list.scrollTo({ top: list.scrollHeight, behavior: "smooth" });
   }, [messages]);
 
   const sendMessage = async () => {
@@ -99,7 +101,7 @@ export default function DeliveryChat({ orderId, currentUserId, currentUserRole }
 
       {expanded && (
         <div className="flex flex-col">
-          <div className="flex max-h-64 flex-col gap-2 overflow-y-auto px-4 py-3">
+          <div ref={listRef} className="flex max-h-64 flex-col gap-2 overflow-y-auto px-4 py-3">
             {messages.length === 0 ? (
               <div className="py-4 text-center text-sm text-[color:var(--muted)]">
                 No hay mensajes aún. ¡Envía el primero!
@@ -129,7 +131,6 @@ export default function DeliveryChat({ orderId, currentUserId, currentUserRole }
                 );
               })
             )}
-            <div ref={bottomRef} />
           </div>
 
           <div className="flex items-center gap-2 border-t border-[var(--border)] px-4 py-3">

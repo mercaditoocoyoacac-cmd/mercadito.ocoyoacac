@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ComboBuilderModal, type StorefrontCombo } from "@/components/storefront/ComboBuilderModal";
 import { ComboSection } from "@/components/storefront/ComboSection";
+import { usePollWhenVisible } from "@/lib/usePollWhenVisible";
 
 import {
   Badge,
@@ -192,9 +193,9 @@ export function StorefrontClient({
 
   useEffect(() => {
     fetchCartCount();
-    const interval = setInterval(fetchCartCount, 5000);
-    return () => clearInterval(interval);
   }, [fetchCartCount]);
+
+  usePollWhenVisible(fetchCartCount, 15000);
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
