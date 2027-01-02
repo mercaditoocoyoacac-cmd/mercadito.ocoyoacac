@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/server/prisma";
 import { requireUser } from "@/server/requireUser";
+import { comboKeyFor, parseComboSelections, repriceComboSelections, type ComboSelection } from "@/lib/combos";
+import { loadCurrentComboOptions } from "@/server/combos";
 
 export async function GET(req: Request) {
   const auth = await requireUser();
@@ -34,6 +36,7 @@ export async function GET(req: Request) {
           variantId: true,
           weightGrams: true,
           quantity: true,
+          comboSelections: true,
         },
       },
     },
@@ -47,7 +50,15 @@ export async function GET(req: Request) {
   }
 
   const unavailable: string[] = [];
-  const availableItems: { productId: string; variantId: string | null; weightGrams: number | null; quantity: number; name: string }[] = [];
+  const availableItems: {
+    productId: string;
+    variantId: string | null;
+    weightGrams: number | null;
+    quantity: number;
+    name: string;
+    comboKey: string;
+    comboSelections: ComboSelection[];
+  }[] = [];
 
   for (const item of order.items) {
     if (!item.productId) {
@@ -68,12 +79,26 @@ export async function GET(req: Request) {
       unavailable.push(item.name);
       continue;
     }
+    const saved = parseComboSelections(item.comboSelections);
+    let comboSelections: ComboSelection[] = [];
+    if (saved.length > 0) {
+      const current = await loadCurrentComboOptions(saved.map((s) => s.optionId));
+      const repriced = repriceComboSelections(saved, current);
+      if (!repriced.ok) {
+        unavailable.push(item.name);
+        continue;
+      }
+      comboSelections = repriced.selections;
+    }
+
     availableItems.push({
       productId: item.productId,
       variantId: item.variantId,
       weightGrams: item.weightGrams,
       quantity: item.quantity,
       name: item.name,
+      comboKey: comboSelections.length > 0 ? comboKeyFor(comboSelections) : "",
+      comboSelections,
     });
   }
 
@@ -93,6 +118,8 @@ export async function GET(req: Request) {
         variantId: item.variantId,
         weightGrams: item.weightGrams,
         quantity: item.quantity,
+        comboKey: item.comboKey,
+        comboSelections: item.comboSelections.length > 0 ? item.comboSelections : undefined,
       },
     });
   }

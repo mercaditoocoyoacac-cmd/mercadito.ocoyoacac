@@ -8,6 +8,21 @@ const securityHeaders = [
   { key: "X-DNS-Prefetch-Control", value: "on" },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   {
+    key: "Content-Security-Policy-Report-Only",
+    value: [
+      "default-src 'self' capacitor://localhost https://localhost",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://maps.googleapis.com https://www.google.com https://www.gstatic.com https://www.mercadopago.com.mx https://sdk.mercadopago.com",
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob: https://res.cloudinary.com https://maps.gstatic.com https://maps.googleapis.com https://*.googleusercontent.com https://*.googleapis.com https://www.google.com https://graph.facebook.com",
+      "font-src 'self' data:",
+      "connect-src 'self' capacitor://localhost https://localhost https://api.cloudinary.com https://api.mercadopago.com https://routes.googleapis.com https://maps.googleapis.com https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com",
+      "frame-src 'self' https://www.mercadopago.com.mx https://sdk.mercadopago.com https://www.google.com",
+      "frame-ancestors 'none'",
+      "base-uri 'self'",
+      "form-action 'self' https://www.mercadopago.com.mx",
+    ].join("; "),
+  },
+  {
     key: "Permissions-Policy",
     value: "camera=(), microphone=(), geolocation=(self), payment=(self), usb=(), interest-cohort=()",
   },
